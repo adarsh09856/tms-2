@@ -1,0 +1,293 @@
+# Transport Diary platform audit and completion plan
+
+Status: authoritative fresh-start scope, updated 2026-12-01. Historical audit notes below describe the prior checkout and are not proof of current live behavior.
+
+## Active scope — 2026-12-01
+
+### Fresh source baseline
+
+- Main checkout: `E:\ai\aagent\tms\Kodewaves-TMS`, using the complete `fleetbase/fleetbase` root at `16efab7` with its pinned FleetOps, Ledger, Pallet, IAM, API, console and supporting modules. Keep one working tree; do not create duplicate clones or scratch project folders.
+- Include `fleetbase/storefront-app` as a root submodule at `e64cd4c`. It is the separate customer-facing commerce app, distinct from the signed-in TMS console. Keep its own build and product flows while sharing the Transport Diary brand and connected platform services.
+- `origin` is `https://github.com/adarsh09856/tms-2.git`; `fleetbase` remains the upstream reference. The target repository is currently public and empty. Because this is a private project, do not push source until its visibility is private. Push the complete root commit and submodule pointers, not a README-only commit.
+- Preserve upstream `LICENSE.md`, every module/app notice, and required source/license access. Product UI uses Transport Diary branding; do not add Kodewaves build/source links to the signed-in shell.
+
+### Product surfaces
+
+1. **Signed-in Transport Diary TMS console — primary redesign.** Dashboard, all company work areas, forms, lists, details, maps, dialogs, settings and role controls. Preserve APIs, data, current actions, extension points and tenant boundaries.
+2. **Platform Admin.** Same visual system, separate role-gated destinations for company provisioning, plans/entitlements, support, integrations, audit and platform operations. Company users must not see or access these controls.
+3. **Storefront customer app.** Include its web/mobile app source and plan for catalog discovery, customer account, cart/checkout, payment, order updates, support/chat and tracking. Do not fold customer pages into the admin sidebar. Show unavailable provider setup as setup-required; never simulate payment or tracking success.
+4. **Public product/auth pages.** Keep Transport Diary product copy, accurate capability claims, sign-in and onboarding. Legal/source notices remain reachable without exposing developer controls in the product shell.
+
+### Visual system and navigation
+
+- Follow the user-supplied NShine walkthrough for ERP hierarchy and task flow, and the user's supplied Transport Diary panel image for this product's own green/white treatment. Use white surfaces, a quiet near-white canvas, dark readable text, thin neutral borders, restrained forest-green actions and pale-green selection. Use semantic status colors only. No electric-blue theme, brown theme, dark-mode panel, gradients, glass or Claymorphism.
+- One persistent sidebar: Dashboard first, then static headings and visible direct links for every installed module allowed to the current role. Do not hide pages behind nested accordions or a generic “Transport operations” group. Keep one sidebar scroll region; mobile uses a labeled drawer.
+- Group pages by the work users do: Bookings & Dispatch; People; Fleet; Maintenance; Tracking & Devices; Finance & Reporting; Warehouse; AI & Automation; Integrations & API; Settings; and a separate role-gated Platform Administration group. Confirm exact links against installed routes and permission checks before implementation.
+- Remove the “Workspace” label, sidebar booking button and sidebar collapse control. Header: Transport Diary mark/name at left, flexible centered page/module search, one permission-gated Create booking action, organization context, notifications/messages and profile. Do not put the language selector back in the action slot. Keep all controls inside the viewport at desktop and phone sizes.
+- Every page has a clear title and useful next action; lists keep search, filters, status and row actions together; forms keep labels, inline errors and save/cancel visible; map/list/board are sibling views. Use real data, not decorative demo cards.
+
+### Karnataka / India behavior
+
+- India is the product market. Use INR (`₹`) for new financial records and show Indian tax fields only where the existing finance model supports them. Preserve historical currency and values without conversion or relabeling.
+- Use Karnataka (Bengaluru when a neutral demo location is needed) for fictional acceptance data and the initial map camera only. Never overwrite a customer's saved origin, company address or operating region.
+
+### Business-flow acceptance
+
+- Trace one company booking end to end: create booking and stops → quote snapshot → readiness/assignment → dispatch/manifest → driver status and exception → delivery proof → invoice → partial/final payments → reconciled balance/report. Verify links and status agree across each page.
+- Separately trace fleet availability, vehicle/driver documents and expiry, maintenance/fuel history, tracking/device health, and warehouse receive/reserve/pick/load/transfer/count. Verify stock and money invariants against stored records.
+- Exercise Platform Admin and company roles against allowed and denied routes and API calls, with two fictional companies to verify tenant isolation. Include loading, empty, filtered-empty, validation, failure, offline/retry and permission-denied states.
+- Storefront acceptance is separate: sign-in/account, browse/search, cart, checkout/provider handoff, order status, chat/support if configured, and tracking. Payments and external integrations are release blockers until the configured provider path is actually verified.
+
+### Repository and server release
+
+- Restore every upstream-pinned submodule to its exact gitlink and include `storefront-app`. Normalize public submodule URLs to HTTPS so recursive clones work without a contributor SSH key. Keep the current plan/spec files in this root.
+- Build and review the complete redesigned release from this checkout, then one grouped acceptance pass at desktop and phone widths. Push only after the repo is private and the source, license inventory, commit and submodule pins are verified.
+- The VPS inventory currently contains 8 production TMS containers, 7 review/acceptance containers, 12 other Kodewaves service containers, a BuildKit builder, and persistent database/cache/object/model volumes. A literal all-server wipe would stop unrelated products and may erase business data. No server containers, files or volumes have been changed. Before the requested clean server start, preserve a verified backup and explicitly scope whether “everything” includes unrelated services and persistent volumes; deploy the new TMS from the existing stack only after the redesigned release is ready. Do not add Docker stacks.
+
+## Historical audit context
+
+Sections below preserve the prior product and code audit. Their old scope statements, release hashes and test results refer to the previous checkout and are superseded by this active scope. Re-run relevant acceptance against the fresh source and current server before making a live claim.
+
+## Current execution direction — 2026-11-25
+
+- Treat the business capabilities already present in FleetOps, Ledger, Pallet, Platform Admin, and the public site as the starting product. First map each existing route and workflow, then organize its navigation, panel hierarchy, and responsive interactions. Do not add new product modules just to fill a roadmap; implement a capability only when a verified existing workflow is broken or a documented client requirement is missing.
+- Preserve every existing business feature and permission gate while removing duplicate navigation, unclear labels, clipped controls, empty routes, and hidden overlays. Keep Platform Admin private, company operations tenant-scoped, public pages focused on the offered TMS service, and customer access limited to existing authorized read-only tracking.
+- Finish the current Admin and vendor panel organization before returning to the driver app. Keep custom vendor domain provisioning deferred for now. New financial configuration and transactions use INR; preserve historical amounts and currency data without conversion or false relabeling.
+
+## Client delivery target
+
+The immediate target is one integrated, client-ready Transport Diary platform within 15 days. Keep all quoted transport modules in the same product; do not split the client delivery into technical bundles. Prioritize the working staff order lifecycle, driver execution and delivery proof, finance and reporting, fleet and maintenance, warehouse and stock, Platform Admin controls, company workspaces, public pages, INR presentation, and central transactional email. Keep customer login and the customer portal out of scope. If custom vendor domains or automatic vendor subdomains put the delivery date at risk, defer that feature without removing the existing platform/vendor operations.
+
+Client delivery is complete only after the application builds from this checkout, the critical role-based flows pass in staging, legal/source notices remain reachable, and the deployed site is checked against the release commit. External provider credentials and DNS access must be recorded as delivery dependencies, not simulated as successful integrations.
+
+## Product boundary
+
+- The SaaS owner operates a Super Admin surface for transport-company accounts, plans, subscriptions, usage, support, and platform operations.
+- Each transport company is a vendor tenant with its own staff, roles, customer-contact records, bookings, fleet, drivers, operations, and financial records.
+- Super Admin owns platform-wide configuration and CRUD for vendor organizations, users, plans, entitlements, domains, mail policy, subscriptions, support, and operational controls. Vendor users administer only their own transport-company data and staff.
+- A vendor may map a verified custom domain to its own company workspace and permitted branded public/tracking surfaces. A plan-eligible vendor subdomain is provisioned during registration. Both hosts use the same centrally managed deployment and tenant boundary; no separate vendor codebase is created.
+- Mail works by default through platform-managed transactional delivery. A vendor may optionally connect a verified sending domain/provider; Super Admin retains global provider policy, limits, diagnostics, and override controls. Sender-domain verification must cover SPF/DKIM and show actionable DNS records and delivery health.
+- Drivers use the assigned driver app for jobs, manifests, navigation, activity updates, delivery proof, inspections, and offline work.
+- Customers are company-scoped business/contact records. Staff create bookings for them and send documents or notifications. This delivery has no customer portal, customer login, or customer self-service workflow. Keep customer contact records and public order tracking where authorized; do not expose portal navigation, routes, credentials, or portal engine assets in the shipped build.
+- Warehouse/inventory is included in the quotation's seven priced modules. It may be entitlement-gated per vendor, but it is not a Customer Portal and is not silently removed from the scope.
+- Subcontracted carrier workflows are optional staff-managed operations. The base product does not provide a carrier portal.
+- FASTag statements/import and vehicle/trip cost reconciliation are specified in the expanded product brief. Automatic issuer synchronization or recharge must wait for an authorized provider contract and credentials.
+
+## Architecture map
+
+The target is one shared application and API with tenant-scoped records. A vendor domain or platform subdomain maps to that vendor's workspace and permitted public/tracking surfaces in the same deployment. Platform Admin controls provisioning, host claims, TLS and mail-provider policy. Company users and drivers authenticate through their own scoped clients. Customer contacts are data in a vendor workspace; there is no customer account surface.
+
+```mermaid
+flowchart LR
+    Edge[DNS and TLS edge] --> VendorHost[Vendor hostname: staff workspace, company pages, read-only tracking]
+    Edge --> AdminHost[Central TMS hostname: Platform Admin]
+    Edge --> Console[Shared console SPA]
+    Edge --> API[Shared Laravel API]
+    Admin[Platform Admin] --> AdminHost --> Console
+    Vendor[Vendor staff workspace] --> VendorHost --> Console
+    Driver[Driver mobile app] --> API
+    Console --> API
+    API --> Auth[Authentication, roles, tenant scope]
+    Auth --> FleetOps[FleetOps: bookings, dispatch, fleet, maintenance]
+    Auth --> Ledger[Finance and accounting]
+    Auth --> Stock[Warehouse and stock]
+    Auth --> Platform[Plans, domains, mail policy, audit]
+    FleetOps --> DB[(Tenant-scoped database)]
+    Ledger --> DB
+    Stock --> DB
+    Platform --> DB
+    API --> Queue[Queue, scheduler, outbox and retries]
+    Queue --> DB
+    API --> Files[(Private object storage)]
+    API --> Socket[Realtime events]
+    Socket --> Console
+    Socket --> Driver
+    Platform --> Domains[Domain claim, verification, TLS and host mapping]
+    Domains --> VendorHost
+    Platform --> SMTP[Platform SMTP; optional verified vendor sender]
+    SMTP --> Mail[Invites, booking updates, invoices and proof notices]
+    API --> Mail
+    VendorHost --> API
+```
+
+This is the intended ownership/data flow, not proof that every arrow is production-complete. The phase gates below identify the runtime evidence still required.
+
+## Source material
+
+- `E:\Downloads\Kodewaves_Quotation_Transport_Daires.pdf`: seven priced modules (SaaS Administration, Company Setup, Bookings & Dispatch, Fleet & Maintenance, Driver Mobile App, Finance & Reporting, Warehouse & Stock), ₹150,000 total with 50/50 payment milestones, and third-party/provider dependencies. Customer Portal is explicitly an extra-cost option.
+- `E:\Downloads\Transport_Management_Final_Reviewed.pptx`: 117-slide feature specification, including three panels, booking-to-reconciliation lifecycle, tenant isolation, FASTag, warehouse, architecture, security and acceptance sections.
+- `E:\Downloads\DOC-20261031-WA0004.pptx`: 144-slide expanded version. It states customers are contacts rather than login accounts, and calls for tenant-scoped roles, idempotent booking creation, quote snapshots, dispatch constraints, proof, finance and recovery controls.
+- `C:\Users\Adarsh\Pictures\Screenshots\Screenshot 2026-10-27 162052.png`: shows seven installed design/product references: Product Management (authorization needed), Product Design, Frontend Design, UI/UX Pro Max Skill, Design Review, Superpowers, and PPT. The screenshot alone does not prove all are authorized or usable in this thread.
+
+## NShine ERP benchmark (reviewed 2026-11-24)
+
+The user selected [NShine ERP India](https://nshineerp.com/in) and supplied screenshots/video references for product presentation and breadth of transport workflows. Use its light, white-and-blue visual system, clear progression from product value to modules, a visible trip lifecycle, operational examples, pricing/demo access, FAQs, and practical dashboard organization as a UX/UI benchmark across the public site and all private panels. Keep Transport Diary's own route-and-diary identity, product copy, factual data and role-specific workflows. Do not copy NShine logos, screenshots, testimonials, numeric performance claims, or prices. Public content should describe customer-facing product capabilities and plans, not reveal platform-owner internals or tenant/database architecture. This replaces the earlier green/ivory palette decision; green remains only for semantic status colors.
+
+The reference describes an end-to-end business chain: booking/trip creation → vehicle and driver assignment → trip documents/LR → trip expenses and delivery proof → customer invoice → partial/full payment and outstanding balance. It also highlights fleet records, fuel efficiency, maintenance/service reminders, driver/vehicle document expiry, GPS and route history, driver salaries/advances, mobile access, and optional AI-assisted receipt/POD intake. These are benchmark targets, not claims that Transport Diary already passes them.
+
+Read-only source mapping found:
+
+- **Existing foundations:** booking/order lifecycle, FleetOps vehicles/drivers/fleets, fuel records/providers, maintenance/work orders/inspections, maps/tracking, driver mobile screens and POD, Ledger invoices/payments/refunds/journals/reports, and eight live console engines (AI, Developer, IAM, FleetOps, Registry Bridge, Ledger, Valhalla and VROOM). These are not all accepted end to end or current on the live API.
+- **Extension wiring:** the previous live audit saw eight engines (AI, Developer, IAM, FleetOps, Registry Bridge, Ledger, Valhalla and VROOM). The current local Ember test build now discovers nine, including Pallet, and generates it into the local extension manifest/router. The API audit also confirms Pallet's Composer package and routes are registered. The live runtime has not yet been refreshed from this checkout, so local build discovery is not live enablement. Customer Portal and Storefront remain outside the requested product; verify their routes and credential exposure from the active API and generated assets before making absence claims.
+- **Pallet release gate:** `packages/pallet` has engine metadata, Ember routes/UI, API routes, a Laravel provider and warehouse/inventory migrations. Before live enablement, make package source reproducible in the selected Git delivery model, review migration/tenant policy and role gates, verify stock invariants on disposable MySQL, and connect warehouse reservations/pick/pack/load to FleetOps order dispatch. Do not enable Storefront or Customer Portal as a side effect.
+- **Targeted product gaps:** generate and print/share numbered Lorry Receipts; allocate fuel/toll/driver advance/other costs to each trip and expose trip-level revenue, cost and profit; add a general driver/vehicle document register with expiry alerts; add payroll/driver salary and advance settlement; persist mobile activity and POD uploads to an offline outbox with retry/conflict resolution; and verify provider-backed GPS, messaging, email and payment flows.
+- **Optional benchmark capability:** AI/WhatsApp intake for receipts and POD may be added only as a controlled draft/approval flow after the core transactional path works. It must not be represented as live unless provider credentials and the full approval/audit path are tested.
+- **Unchanged boundary:** no customer login, customer portal, customer self-service booking, or commerce. Keep staff-managed contacts, staff-entered bookings, and approved read-only public tracking.
+
+### AI and automation audit (2026-11-24)
+
+- **AI foundation present in this checkout:** provider/model configuration for OpenAI, Anthropic and local preview; persistent AI tasks, steps and sessions; admin usage/log controls; and a capability registry. FleetOps capabilities cover scoped resource queries, operational insights, route optimization, import previews, order-creation previews and console navigation.
+- **Action safety:** order and console actions are proposals that re-check permission and require explicit confirmation before writes. File imports are previews. This is a useful foundation, but provider credentials and the complete live approval path are not verified on the current deployment.
+- **AI gap:** the repository README says there is no WhatsApp/OCR inbox that turns driver POD, fuel slips or receipts into reviewed records. The public NShine AI page describes that as a product feature; do not advertise it for Transport Diary until it is implemented, configured and verified. No general customer-configurable automation-rules builder was found either.
+- **Existing operational automation:** queued order lifecycle listeners and allocation work; geofence entry/exit/dwell processing; and FleetOps scheduled jobs for dispatch, ETA refresh, maintenance triggers/reminders, operational alerts, telematics sync/inbox processing and data pruning. AI documentation sync and Ledger refund verification are extension-registered scheduled tasks. The Laravel app kernel itself has no central schedule entries, so extension scheduler registration and the production scheduler container must both be checked during release.
+- **Acceptance gate:** demonstrate each enabled automation on the deployed queue/scheduler with tenant scope, idempotency, audit evidence, retries and visible failure handling. AI writes stay disabled until provider configuration, approval boundaries and scoped records pass live verification.
+
+### Detailed demo comparison and acceptance checks
+
+The reviewed NShine material includes the India homepage, transport software and TMS pages, Transport ERP, accounting, AI, pricing, documentation index, and detailed guides for getting started, bookings, vehicles, maintenance, fuel, mobile, invoices, payroll, reports, and settings. The video walkthroughs and application screens have been sampled at key points; they have not been watched frame-by-frame. Do not represent the videos as fully audited. The comparison below records reference patterns and repository evidence; checkout foundations are not evidence of live acceptance.
+
+| NShine reference | Transport Diary checkout | Acceptance check |
+| --- | --- | --- |
+| Fleet records bring documents, reminders, service history and fitted assets into tabs on a vehicle. The asset screen shows tyre positions by axle. | FleetOps has vehicles, maintenance schedules, work orders, inspections and equipment. A unified vehicle record and axle-level asset lifecycle are unverified. | Phase 3: from one vehicle, renew a document, trigger a date or odometer reminder, close a service job into history, and fit or replace a tyre while preserving its history. |
+| The fuel screen combines date and vehicle filters, efficiency, spend and transaction rows. | FleetOps has fuel records, providers and efficiency widgets. Reconciliation from the summary to individual entries is unverified. | Phases 3–4: reconcile litres, distance, efficiency and ₹ spend against filtered transactions. Handle missing odometer readings without showing misleading efficiency. |
+| The booking register shows trip, driver, supplier, linked invoice and payment status. A payment dialog opens from the booking. | FleetOps orders and dispatch, Navigator and POD, and Ledger provide the foundations. Shared references and financial status across those surfaces are unverified. | Phases 2 and 4: create a booking as vendor staff, dispatch it, attach POD, issue its invoice, record a partial payment, and verify the same balance and references in the booking and finance views. |
+| The [People demo](https://www.youtube.com/watch?v=vHyWonbg2vc) groups customers, suppliers, drivers and employees. The customer list shows active status, balance and total receivables. | FleetOps has contact and driver foundations. A vendor-wide People view, supplier balances and employee settlement need verification. | Phases 3–4: verify tenant-scoped contact, supplier, driver and employee records and reconcile displayed balances to Ledger. Customers remain internal records without portal accounts. |
+| The [finance demo](https://www.youtube.com/watch?v=sG8owntZ8Bs&t=40s) separates sales quotes and purchase orders and links quotes to bookings. Its chapters also list customer, supplier and purchase invoices, payments and reports. | Ledger has invoices, payments, journals and reports. Quote-to-booking links, supplier purchasing and end-to-end reconciliation are unverified. | Phase 4: follow a confirmed quote into its booking and customer invoice, trace a supplier purchase and payment, then reconcile receivables, payables and trip profitability against the underlying entries. |
+
+### Whole-site and user-friendly UI review
+
+I reviewed the NShine India homepage and its transport software, transport management system, transport ERP, accounting, AI, and documentation pages. Its strongest usability lesson is that every public page explains a real transport job, shows where it fits in the larger flow, and provides a next step. The TMS page is especially task-oriented: it frames common dispatcher questions around truck availability, location, POD, unbilled loads, driver/vehicle assignment, and the LR. The documentation groups screens by getting started, daily operations, finance, fleet, people and driver app, and distinguishes concepts, numbered how-to steps, and field/status references. Treat this as an information-architecture and clarity benchmark, with a distinct Transport Diary implementation and verified capability claims.
+
+| Reference page/screen | User-friendly pattern observed | Transport Diary page or workflow to improve and verify |
+| --- | --- | --- |
+| [India product homepage](https://nshineerp.com/in) | One clear product promise, concise feature families, a four-step trip lifecycle, product walkthrough, FAQ, and repeated demo/pricing action. | Home page: explain who uses Transport Diary, show booking → dispatch → proof → invoice/payment, present actual modules and plans, answer common buying questions, and provide a clear walkthrough request. Do not advertise trial, prices, metrics or integrations until the business and product facts are approved. |
+| [Transport software page](https://nshineerp.com/transport-software) | Groups twelve daily jobs into understandable capability blocks and finishes with FAQs and demo/pricing links. | Platform/capabilities page: explain bookings/LR, calendar, tracking, POD, billing, collections, supplier bills, driver pay, fuel, service/documents, books/tax, and import only where those flows exist and are accepted in this release. |
+| [TMS page](https://nshineerp.com/transport-management-system) | Leads with dispatcher questions, then explains the calendar, tracking, POD approval, billing states, the booking record and handoffs. | Vendor console: make the first screen answer what needs action today, which loads are ready, where assigned vehicles are, which deliveries lack POD, and which invoices remain due. Keep one booking detail page as the source of operational context and expose permitted next actions there. |
+| [Transport ERP page](https://nshineerp.com/transport-erp) and [Accounting page](https://nshineerp.com/transport-accounting-software) | Shows the cost of disconnected records and explains how booking, invoice, supplier bill, payroll and reports connect. Finance pages clarify balances, age, partial status and statements. | Quotes, bookings and finance: connect order rates to invoices, supplier charges, receipts and trip costs. Show partial/paid/due status and aging with links to the underlying records. Validate every total against Ledger before presenting profitability. |
+| [AI page](https://nshineerp.com/ai-transport-software) | Separates Inbox, import and assistant, and visibly describes review/approval boundaries. | AI or import surfaces: only expose configured and tested provider workflows. Show extracted data as a draft, source file, validation issues and explicit staff approval before creating business records. |
+| [Documentation](https://nshineerp.com/docs) | Organizes around personas and tasks, from sign-in and first booking to month-end. How-to pages use exact screen/button labels, while reference pages list fields and statuses. | Add concise Transport Diary help per role and module. Document how to sign in, create and dispatch an order, use driver/POD, close an invoice/payment, manage fleet, and operate admin controls. Keep help labels aligned with the shipped UI. |
+| Observed application list screens | Tables keep identifiers, status, filters, and row actions visible together; targeted forms and payment dialogs keep actions close to the record. | Every Admin/vendor panel: preserve stable navigation and company context; give each page a clear title and primary action; keep useful search/filter/sort and status in the list; make details and next actions reachable without losing context. Provide named loading, empty, validation, failure and permission states. |
+
+The documentation index broadens the reference checklist beyond the video samples: quotes/orders; customer and supplier balances; employee records and payroll; vehicle ownership/type, odometer and profile tabs; maintenance history/plans/tasks and due-soon/overdue reminders; fuel payment status and cost-per-km; tyres/assets; tracking; invoices and tax; receipts and supplier payments; books; inventory; reports and exports; custom reports/forms; AI import/inbox; driver app; company settings; troubleshooting and country notes. This is a scope map for comparison, not an instruction to clone NShine's commercial behavior or to claim these are already complete in Transport Diary.
+
+The benchmark's strongest implementation pattern is a linked operating record: booking details are entered once, then reused by dispatch, driver activity, POD, trip costs, invoice, receipts and reports. Keep trip execution and financial settlement as distinct status tracks. For every role, show the current record, its next permitted action, its blockers and its source evidence; use a review step for imported or AI-proposed data. In Transport Diary, apply this using INR for new monetary values, staff-managed contacts without customer accounts, and the existing Admin/vendor/driver role boundaries.
+
+Current source comparison from the order-flow audit: staff order create/list/detail, dispatch/start/activity/complete/cancel, Navigator driver activity and POD, and Ledger invoice/payment routes exist. They are covered by separate tests, but there is no single browser-to-database-to-driver-to-invoice-to-payment acceptance flow. Invoice generation depends on a purchase rate, so the no-rate case needs an explicit manual-billing outcome. No verified evidence was found for a full trip-expense/advance/profit calculation or a consolidated invoice across trips. Treat those as release gaps until implemented and reconciled against Ledger.
+
+The dashboard/UI benchmark is task completion and scanability, not a pixel copy. The first vendor workspace should prioritize a clear “Create order” action, today's dispatch/readiness, active exceptions and delivery completion, then fleet availability and due finance/maintenance work. Keep cards secondary to actionable, linked records. Use real tenant data; label any sample data. On narrow screens, retain the record identifier, status and next action before optional columns, with a clear mobile navigation and no hidden popover behind the app shell.
+
+The current Transport Diary public-site source has Home, Platform/Capabilities, About, Contact and Legal pages, plus sign-in and onboarding entry points. The next public-site acceptance pass must check every navigation/footer link and responsive state, ensure home and capability copy describe the service and company-facing features, keep private SaaS-owner controls out of marketing copy, keep customer login/portal language out, and preserve Kodewaves attribution plus accessible open-source notices and source links. The current vendor dashboard, role panels, order forms, modal stacking, mobile behavior, and all list/detail states still require rendered, role-based verification before acceptance. A live dashboard with chrome but no content is a blocking failure: inspect the dashboard request and show a recoverable loading/error/empty state instead of leaving a blank workspace. Keep header menus above the header itself while placing drawers and dialogs above both; keep navigation customization reachable on mobile as well as desktop.
+
+## Current checkout evidence and risks
+
+- **Live reconciled state (2026-11-24):** this checkout is a Git repository on `main`, with `HEAD` and `origin/main` both at `05b9da8` (`fix: publish Transport Diary console branding`). The worktree contains many uncommitted platform changes across API, console, mobile, public pages and docs. Any release must identify and verify an explicit commit; the current live deployment is not proven to correspond to all worktree changes.
+- **Source-control blocker:** the parent repo records 14 Fleetbase packages as gitlinks. `git submodule status` currently prefixes them with `-`, and the package folders have no nested `.git` metadata. Their source files are present locally, but edits under `packages/fleetops`, `packages/ledger`, and other packages do not appear in the parent repo's normal diff and will not be included by a root-only push. `.gitmodules` targets Fleetbase upstream repositories, not owner-controlled TMS forks. Before claiming “all code pushed,” either establish authorized writable forks and publish package commits/pointers, or implement a reproducible root-tracked overlay strategy; do not point the TMS repo at unreachable submodule commits.
+- **Previous VPS capture (2026-11-24):** key-authenticated SSH to `50.6.44.226` succeeded. That capture recorded the console under the historic `/www/wwwroot/tms.touratbhutan.info/` path. It is not the current release target or proof that every source change is deployed.
+- **Live sign-in and brand correction (2026-11-24):** the current branding7 static release now serves the Transport Diary logo/icon SVGs and a cache-busted responsive sign-in stylesheet; the stylesheet and `/auth` return HTTP 200. Browser visual verification shows the branded sign-in card renders and the heading/form stack vertically. The original index and SVGs are backed up in `releases/transport-diary-20261124-branding7/console-stage/backup-authfix-20261124/`. This targeted static fix does not deploy the full local console/API/mobile source changes or prove every authenticated screen is repaired.
+- **Dashboard loading recovery (local only, 2026-11-24):** the dashboard loader now falls back to its system dashboard when the saved-dashboard request fails, and the console shows loading/error/retry states instead of an empty shell. Service and component regression cases were added. Targeted ESLint and Ember template lint pass; the full Ember test command was stopped during the multi-extension build before test results. This code is inside the uninitialized `ember-ui` gitlink, so it is not yet represented in a root commit or live release.
+- **Public-page tablet navigation (2026-11-24):** added a two-row navigation treatment for 761–1000 px to prevent desktop labels/buttons wrapping; bumped the public stylesheet query version across public pages and deployed to `public-site`. The previous CSS/pages are backed up under `releases/transport-diary-20261124-tablet-nav/backup/`. This is a responsive navigation correction, not a full marketing-page redesign.
+- **Public product-page scope (2026-11-24):** updated and deployed `public-site/index.html`, `services.html`, and `styles.css` as `transport-diary-20261124-publicscope1`. The public Platform page now describes Transport Diary as the shared multi-tenant TMS SaaS product, separates central platform service from private company workspaces and public/read-only access, and lists six company business modules. SaaS Administration is no longer presented as a transport-company module; customer logins and customer order creation remain explicitly out of scope. `/`, `/services`, `/legal`, and the versioned stylesheet return HTTP 200; rollback copies of the three previous files are under the release `backup/` folder.
+- **Critical tenant-security defect (locally fixed and independently verified; release gate still open):** order lifecycle lookups now fail closed without a tenant; order start constrains linked driver and payload to the same company; mobile activity completion enforces required POD and rejects proof belonging to another order/company. The independent focused Pest run passed **22 tests/89 assertions**. The fix/test files are still in the uninitialized FleetOps gitlink and are not in a pushable release commit or live API image.
+- **Driver-app acceptance gap (confirmed in source audit):** the Navigator app caches order reads but performs start/activity/completion and POD writes directly against the API. There is no durable offline action/POD queue, retry state, or reconnect reconciliation, and no order/POD app test suite. Add persistent outbox and conflict recovery or explicitly mark offline execution as unaccepted; verify with mobile/API integration tests on a staging tenant.
+- **Sensitive mobile logging (locally remediated; app release gate still open):** active Navigator code no longer logs the full configuration deep link, switched-driver object/token, or push-device token. The deep-link listener is now removed on unmount and parsing preserves encoded `=`/spaces and tolerates malformed escapes; four parser cases passed through Node 22's built-in TypeScript stripping. The Navigator Jest suite/build remain unavailable until its dependencies are installed.
+- **Admin-control gap (partially addressed locally):** the existing billing-plan component and protected API now have a route, page, route-map entry, and Admin navigation link in the local worktree. One prior focused run reported 2 passing assertions; a fresh rerun stalled during extension generation without starting its test server. This console change is not yet in the deployed bundle or a pushable release commit. Plans, subscriptions, entitlements, usage, and lifecycle controls still need end-to-end CRUD and API policy verification.
+- **Currency gap (locally improved, not fully accepted):** new FleetOps transport-money requests are INR-only while update request rules continue to accept historical currency values; the focused `NewTransportCurrencyTest` passed **2 tests/42 assertions**. Invoice creation/controller/form and Ledger wallet/account/transaction/journal/gateway policies were also tightened for INR while preserving stored/provider currencies; PHP lint passed. The normal Ledger Pest runner is absent, so Ledger runtime behavior remains unverified. Audit service-rate quote creation and remaining reports/exports, decide whether currency on legacy record edits must be immutable, and run the Ledger suite before release. Package edits are hidden inside gitlinks.
+- **Build/test environment:** API-focused test harnesses were available in earlier turns but Composer and Navigator `node_modules` are absent in the current checkout. The deep-link parser was directly checked against four cases with Node 22 type stripping; this does not replace the Navigator Jest suite or mobile build. Record dependency installation and full clean-build reproduction as release prerequisites.
+- **Scope boundary:** keep all FleetOps, IAM, Ledger, Storefront, AI, Registry Bridge, Valhalla/VROOM, Pallet, and customer-portal source/licenses intact in the source history unless there is a separate explicit deletion decision. The base vendor product has no customer login or portal. Contact records, staff-created orders, and authorized public tracking remain.
+- **Live extension scope (checked 2026-11-24):** `/extensions.json` returns HTTP 200 and lists exactly eight engines: AI, Developer, IAM, FleetOps, Registry Bridge, Ledger, Valhalla, and VROOM. Customer Portal and Storefront are not in the runtime extension list. `/legal` returns HTTP 200. This does not prove all route/API assets are absent; retain a clean-build asset-manifest and route check as a release gate.
+- **Domain/mail state:** vendor-domain tenant middleware, claim/audit models, DNS status and central mail-control changes exist in the local worktree, but the API has not been rebuilt/deployed from this checkout. Verify claim ownership, challenge/token expiry, host normalization, TLS issuance/renewal, vendor-panel host resolution, platform mail fallback, optional sender-domain verification, and Super Admin CRUD before calling this feature production-ready.
+- `docs/WORK_STATUS.md` remains a historical status file; use direct VPS/container/HTTP evidence and the current source revision for release decisions.
+- A review of the other active Codex chat named “Fix complete flow and panels” located it in a separate `newai` worktree with Client Admin/CRM/AI voice workflows, not the Transport Diary TMS repo. Do not reuse or merge that code or assume its plugins are TMS extensions. The exact `awesome-design` checkout and other-chat extension list remain unverified. The previous blue/white theme direction is superseded by the NShine video's white/light-gray panels, peach active rows, and orange actions; Claymorphism is explicitly excluded.
+
+### Historical deployment/source baseline (2026-11-08)
+
+- The browser-visible platform is live at `https://tms.touratbhutan.info`. The active console container bind-mounts `/www/wwwroot/tms.touratbhutan.info/releases/ui-20261106-theme3/console-stage` read-only. The root route redirect, profile-menu cleanup, customizer stylesheet, no-portal distribution, and dashboard INR formatting are deployed there. The public `/legal` page remains reachable. The current console backup is stored under that release's `backup/` directory. HTTP checks and a desktop browser session prove the console shell and selected overlays render; they do not prove authenticated order creation or every panel works.
+- The root checkout has no `.git` directory. The preserved `git-bundles/root.bundle` advertises `main` at `67b2db64c7490599aaa6c799b26d5e4de897c25` and `transport-erp-custom` at `8b8dcd38b8e564e6409dd0bb036d5bdc36c5900f`. An earlier task note reports a separate `Fleetbase ERP Customization` conversation with a Library ZIP at `c461a6f` and 14 submodule bundles, but fresh Codex thread-history inventory on 2026-11-08 returned no thread with that title or `awesome-design`; no Library download tool is exposed in this task. The refs do not establish that the ZIP and current checkout are identical. Continue using this existing checkout and its preserved bundles; do not clone another tree or claim Git commit history that is not present.
+- Rechecked the local source archive `E:\ai\aagent\tms\Kodewaves-TMS-source-2026-11-05.zip` (111,839,145 bytes, 18,788 entries). Its `git-bundles/root.bundle` is byte-for-byte identical to this checkout's bundle, confirming the same source-history base. Its current UI/router/package files differ from this checkout, it has no `.impeccable/` design references, and it omits `console/fleetbase.extensions.json`; it is an older source snapshot, not the missing `c461a6f` Library artifact. The app's Codex thread history exposes no `Fleetbase ERP Customization` or `awesome-design` thread, and local `E:\ai`/attachment inventory contains no matching checkout or archive. The external chat's package/plugin list therefore remains unverified; do not substitute guesses for it.
+- The screenshot's design references can be matched to installed local skills only in part: `impeccable` and `ui-ux-pro-max` are present; Product Management in the screenshot is marked authorization-needed. Product Design, Frontend Design, Design Review and Superpowers were not found in the installed skill/plugin cache. This repo already contains `.impeccable/` Route Atlas research, mockups and decision payloads, so no separate design repo is required for current implementation. The exact external `awesome-design` checkout was not located in the available chat summaries or local `E:\ai` directories.
+- The live `/extensions.json` currently exposes eight application engines: `@fleetbase/ai-engine`, `@fleetbase/dev-engine`, `@fleetbase/fleetops-engine`, `@fleetbase/iam-engine`, `@fleetbase/ledger-engine`, `@fleetbase/registry-bridge-engine`, `@fleetbase/valhalla-engine`, and `@fleetbase/vroom-engine`. Customer Portal and Storefront are absent from the live list. This is the runtime extension inventory, separate from the screenshot's design skills; it does not establish which external plugins the other chat used.
+- Historical palette note: a previous request selected NShine's blue/white/slate marketing-page look. The current signed-in panel direction is the newer NShine app walkthrough: white/light gray, peach active rows, orange actions, restrained link colors, and semantic status colors.
+- The live runtime extension list has eight enabled engines and omits Customer Portal and Storefront, but the live HTML asset manifest still includes Storefront. A corrected candidate is being built with the direct Storefront engine dependency removed. The API route scope was cleaned on 2026-11-08; customer-portal routes are absent while staff lookup and booking routes remain. Optional package source and original notices remain in the repository.
+- The current source plan remains the acceptance baseline: Super Admin + tenant-scoped company workspaces + driver tools; no customer login/portal; seven quoted modules including warehouse; INR-only display is required across the platform, with dashboard widgets updated and other transaction/detail surfaces still pending; preserve historical amounts and resolve their currency presentation without silently converting data; legal notices and corresponding-source access remain available. Provider-dependent mail, payment, maps and telematics still require production credentials and verification.
+- API route-scope and atomic-create deployment (updated 2026-11-08): the live application image is `kodewaves/transport-erp-api:vehicle-tenant-20261108`, including the later place-permission and point-cast fixes; queue and scheduler retain their existing candidate images. The staff `POST v1/orders` route remains and no customer-portal route is registered. The application is healthy. The browser verified one demo booking and its driver/vehicle assignments; dispatch and POD remain unverified. Release overrides and rollback images are recorded in `docs/WORK_STATUS.md`.
+- Local booking and lifecycle verification (2026-11-08): in-memory SQLite suites pass 6 create cases, 5 idempotency cases, 5 lifecycle-action cases, 18 start/activity cases, and 3 integrated-vendor cases. Coverage includes tenant/credential-scoped retry keys, replay/conflict, assignment and customer-contact persistence, rollback on create failure, activity/POD requirements, waypoint completion guards, and vendor bridge behavior. The local `FlowResource` missing-attribute warning is fixed and its lifecycle suite passes without the PHP warning. These checks do not substitute for MySQL concurrency, tenant isolation across services, or browser-to-driver E2E.
+- Live booking-form and permission audit (2026-11-08): `TMS Demo User` has the `Operations Manager` role. Live policies grant `DispatchManager` place read and `OrderCoordinator` place read/create, with place update/delete withheld. A coordinate and bounding-box conversion fix is deployed on `kodewaves/transport-erp-api:point-cast-v2-20261108`. Two fictional demo places were created and selected in the order form. The demo user created Transport order `order_4a6mbbf0kx` with internal ID `DEMO-TMS-20261108-01`; a fresh browser tab reopened it with both stops and status Created. Driver and vehicle are unassigned and dispatch has not occurred. This verifies one booking path; dispatch, POD, integration coverage, and the previously observed undefined unassigned display remain open.
+- The console header correction is deployed in the current static release: the light-theme `.next-view-header` resolves to forest green `#294b3a`, and the profile/navigation layering stylesheet remains linked. Live HTTP checks return 200 for panel HTML, console JS/CSS, `/legal`, and runtime configuration. Browser-driven interaction checks and small-screen panel checks remain open.
+
+These 2026-11-08 entries are retained as historical evidence only. Use the live-reconciled state above for release decisions.
+
+## Candidate modules to keep out of the default vendor workspace
+
+These are scope candidates, not deletion instructions. Preserve their source and data. Prefer entitlement gates or a separately selected edition after the owner confirms the commercial boundary.
+
+| Candidate | Evidence in supplied scope | Recommendation |
+| --- | --- | --- |
+| Customer Portal/customer self-service login | Quotation lists it as an extra-cost option; base slides say a customer is a contact record and staff create bookings. This delivery explicitly excludes it. | Do not ship customer login, portal routes, or portal engine assets. Preserve contacts, staff-entered bookings, notifications, and authorized public tracking. |
+| Storefront/e-commerce | Not among the seven quoted modules; the product is a transport management workspace. | Keep as an optional extension, hidden for vendors unless their plan/business model needs online checkout. Do not let it replace staff order entry. |
+| AI features | Not part of the seven quoted modules or acceptance scope. | Keep optional and plan-gated; do not make booking creation depend on AI. |
+| Subcontracted carrier operations | Expanded slides describe staff-managed subcontracting as optional and explicitly say there is no base carrier portal. | Keep staff-side carrier records/delegation optional; no separate carrier login in the base edition. |
+| Developer/registry/extension management | Integration keys, webhooks, diagnostics and extensibility appear in the architecture section, but only for authorized integration roles. | Retain, restrict to platform/developer administrators, and remove from dispatcher-facing navigation. |
+
+Do not treat the following as removal candidates: core Super Admin, vendor administration, bookings/dispatch, fleet/maintenance, driver app, finance/reporting, warehouse/stock (included in the quote), public tracking, customer contact records, maps/routing/optimization dependencies, or audit/security controls.
+
+## Delivery phases and gates
+
+### 0. Reconcile the release baseline
+
+Inventory the actual checkout, submodule/path package state, local plugins/skills, SSH target, deployment compose files, image tags, runtime configuration, and database migration head. Preserve any concurrent work. Make every edited submodule reproducible in the selected GitHub delivery model. Produce a file/route/module inventory and label each finding as implemented, broken, missing, or externally blocked.
+
+**Gate:** known source revision or verified source archive; reproducible compose configuration; confirmed runtime and rollback identifiers; no secrets in the audit artifact.
+
+### 1. Product shell, roles, and tenant isolation
+
+Implement and verify platform Super Admin, vendor company admin, dispatch, fleet, finance, warehouse, support, and driver permissions. Enforce tenant scope in API queries, policies, exports, uploads, background jobs, socket channels, and audit history. Keep platform administration separate from tenant records. This delivery has no customer login or portal; retain staff-managed customer contacts and booking workflows.
+
+**Gate:** role/action matrix verified for allowed and denied operations; cross-tenant read/write/export/socket tests; no customer login, portal routes, or portal engine assets in the shipped console/API. Customer contacts and staff-created bookings remain usable.
+
+### 2. Booking creation and core dispatch (first business-critical slice)
+
+Make company staff able to create a booking for a company-scoped customer contact with pickup/dropoff/waypoints, goods, units, service window, instructions, optional files, quote preview, and clear validation. Persist booking, stops, items, quote/rate version, initial state, audit event, and outbox event atomically. Add idempotency and safe retry. Then verify board/detail/history, schedule, route plan, feasible driver/vehicle assignment, manifest publication, driver receipt, activity transitions, exception/reattempt, and proof of delivery.
+
+**Gate:** browser-to-database-to-driver-to-proof scenario passes on a disposable tenant; retries do not duplicate bookings; bad addresses, invalid windows, missing capabilities, stale plans, and cross-tenant IDs are rejected with human-readable errors (not raw JSON).
+
+### 3. Company setup, fleet, and driver operations
+
+Verify vendor onboarding, staff invites, roles, profile/settings, service zones, rate versions, workflow versions, vehicles, drivers, depots/fleets, shifts, availability, maintenance, fuel, tracker integrations, and driver app authentication. Add the missing general vehicle/driver document register and expiry reminders. Implement a durable mobile outbox for activity updates, inspections and POD media, with idempotent retry, visible pending/synced/failed states, and conflict recovery.
+
+**Gate:** lifecycle scenarios cover invite/accept/revoke, resource assignment constraints, mobile sync/retry, and historical record retention.
+
+### 4. Finance, reconciliation, reporting, and warehouse
+
+Complete quote-to-invoice snapshots, invoice numbering/PDF, receipts and partial allocations, gateway settlement reconciliation, credit/refund separation, journals, driver earnings and payout states, period reports, and company-scoped exports. Add numbered Lorry Receipt (LR) generation and print/share, trip-level cost capture/allocation (fuel, tolls, advances and other expenses), and trip/vehicle revenue-minus-cost profitability. Verify driver salary/advance settlement rather than treating wallet payouts as payroll. Implement stock ledger, reservations, purchase/receipt/putaway/pick/pack/load/transfer/count/return with transaction locking and role approvals.
+
+**Gate:** database-backed balance and stock invariants, duplicate webhook/import idempotency, exports, and audit trails pass.
+
+### 5. SaaS admin, subscriptions, integrations, and error experience
+
+Verify company provisioning/lifecycle, plans and entitlements at API and UI boundaries, trials/renewals/past-due/grace/cancel states, usage, billing-event history, support grants/audit, platform configuration, provider/webhook diagnostics, queue/replay, and safe secret handling. Normalize errors so the user sees actionable context while logs retain a correlation ID and redacted detail.
+
+**Gate:** provisioning retry is idempotent; plan changes respect active work; failed jobs/webhooks can be safely replayed; no raw exception or stack trace is shown in the user UI.
+
+This phase also covers centrally controlled tenant provisioning and domain/mail lifecycle: Super Admin CRUD and audit for custom-domain claims, verification state, TLS state, vendor workspace and public-site bindings, sender-domain records, provider settings, delivery status and plan entitlements. Vendor DNS instructions must be copyable and scoped to the exact host. Platform-managed sender must be available before vendor mail configuration; custom sender setup is optional and must not break booking, invitation, proof, or invoice notifications while unverified.
+
+### 6. Production release and acceptance
+
+Complete the public product pages with the seven modules, contact path, accurate scope, responsive navigation, privacy/terms and legal/source notice. Provide a dedicated demo tenant with fictional records, visible role-limited credentials, and a documented reset/expiry path; never expose production tenant data. Demo authentication is staff/admin panel access and is not a customer portal. Keep public tracking read-only and minimize its returned data.
+
+Build immutable console/API/driver artifacts from the same reviewed source; run static checks, unit/contract/integration/E2E and security scans; migrate a staging database; test backups and restore; verify TLS, private database/Redis/object storage, rate limits, secrets, monitoring, queue/socket health and rollback. Then deploy to `https://tms.kodewaves.in` on VPS `50.6.44.226` and run representative Admin, company, booking, dispatch, POD, invoice, reconciliation and warehouse scenarios with sanitized production-safe data. Keep the driver app deferred until the signed-in web panels are complete.
+
+**Gate:** every must-have scenario passes on the deployed build; demo reset and public tracking data-minimization are verified; alerts and recovery evidence are reviewed; no unresolved critical/high security or data-integrity failures; rollback target is tested.
+
+## First execution priority
+
+Execution order from the 2026-11-24 audit:
+
+1. **Close release provenance:** decide a root-tracked source model for the uninitialized Fleetbase gitlinks so edited server packages are reproducible and pushable without changing/removing features.
+2. **Block cross-tenant writes:** complete and independently rerun the foreign-driver adhoc assignment regression; audit nearby assignment/dispatch lookups for the same unscoped pattern.
+3. **Close credential exposure:** verify the Navigator changes remove API tokens and deep-link secrets from logs, cover robust URL parsing/listener cleanup, then install mobile dependencies and run the app suite/build.
+4. **Finish the business-critical order slice:** verify staff booking, assignment/manifest, driver receipt, activities/exceptions, numbered LR, POD upload, and status/history end to end on a disposable tenant. Local order/POD unit suites alone are not the acceptance gate.
+5. **Close money and stock invariants:** complete the INR defaults/presentation audit, verify trip cost allocation and trip/vehicle profitability, quotes-to-invoices-payments-refunds and source-currency retention; then test stock reservations/transfer/count invariants on the database engine used by production.
+6. **Make required panels reachable and complete:** wire Super Admin plan/entitlement controls and verify all Admin/vendor routes, forms, overlays, responsive states and actionable errors.
+7. **Complete platform onboarding/release:** verify domain and centrally managed mail controls, public product pages/demo access, reset procedure, legal notices, migrations, backup/restore, health checks and rollback; deploy only from the reviewed source model and rerun representative live flows.
+
+Do not spend an implementation cycle on another marketing-site clone or optional-module polish while a tenant-isolation defect or release-provenance gap remains. Preserve source and data; keep optional capabilities gated rather than deleting them. The exact marketplace/design material from another chat is not available or verified, so do not present guessed extensions as its contents.
