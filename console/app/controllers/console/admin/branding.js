@@ -38,7 +38,7 @@ export default class ConsoleAdminBrandingController extends Controller {
      *
      * @memberof ConsoleAdminBrandingController
      */
-    @tracked themeOptions = ['light', 'dark'];
+    @tracked themeOptions = ['light'];
 
     /**
      * Set the default theme
@@ -46,9 +46,9 @@ export default class ConsoleAdminBrandingController extends Controller {
      * @param {String} theme
      * @memberof ConsoleAdminBrandingController
      */
-    @action setTheme(theme) {
-        this.model.default_theme = theme;
-        this.theme.setTheme(theme);
+    @action setTheme() {
+        this.model.default_theme = 'light';
+        this.theme.setTheme('light');
     }
 
     /**
@@ -76,7 +76,7 @@ export default class ConsoleAdminBrandingController extends Controller {
      */
     @action unsetIcon() {
         this.unset(['icon_uuid', 'icon_url']);
-        this.model.set('icon_url', '/images/icon.png');
+        this.model.set('icon_url', '/images/transport-diary-mark.svg');
     }
 
     /**
@@ -88,7 +88,7 @@ export default class ConsoleAdminBrandingController extends Controller {
      */
     @action unsetLogo() {
         this.unset(['logo_uuid', 'logo_url']);
-        this.model.set('logo_url', '/images/fleetbase-logo-svg.svg');
+        this.model.set('logo_url', '/images/transport-diary-logo.svg');
     }
 
     /**
@@ -107,12 +107,12 @@ export default class ConsoleAdminBrandingController extends Controller {
 
                 // if logo url is null
                 if (this.model.logo_url === null) {
-                    this.model.set('logo_url', '/images/fleetbase-logo-svg.svg');
+                    this.model.set('logo_url', '/images/transport-diary-logo.svg');
                 }
 
                 // if icon url is null
                 if (this.model.icon_url === null) {
-                    this.model.set('icon_url', '/images/icon.png');
+                    this.model.set('icon_url', '/images/transport-diary-mark.svg');
                 }
             })
             .finally(() => {

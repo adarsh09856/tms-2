@@ -1,20 +1,20 @@
-<div class="flex items-center justify-center h-screen min-h-screen px-4 py-12 bg-gray-50 dark:bg-gray-900 sm:px-6 lg:px-8 overflow-y-scroll">
+<div class="td-standalone-page flex items-center justify-center min-h-screen px-4 py-12 overflow-y-auto">
     <div class="w-full max-w-md h-screen flex flex-col items-center justify-center py-4">
-        <div class="bg-white dark:bg-gray-800 py-5 px-4 shadow rounded-lg w-full">
+        <div class="td-standalone-card py-5 px-4 w-full">
             <div class="mb-4">
-                <Image src={{@brand.logo_url}} @fallbackSrc="/images/fleetbase-logo-svg.svg" alt={{t "app.name"}} height="56" class="h-10 object-contain mx-auto" />
+                <img src="/images/transport-diary-logo.svg" alt="Transport Diary" width="176" height="56" class="h-10 object-contain mx-auto" />
                 <div class="mt-2">
-                    <h2 class="text-center text-lg font-extrabold text-gray-900 dark:text-white truncate">
+                    <h2 class="text-center text-lg font-extrabold text-gray-900 truncate">
                         {{t "onboard.index.title"}}
                     </h2>
                 </div>
             </div>
 
-            <div class="flex px-3 py-2 mb-4 rounded-md shadow-sm bg-blue-200">
+            <div class="td-standalone-notice flex px-3 py-2 mb-4 rounded-md">
                 <div>
-                    <FaIcon @icon="hand-spock" @size="lg" class="text-blue-900 mr-4" />
+                    <FaIcon @icon="hand-spock" @size="lg" class="mr-4" />
                 </div>
-                <p class="flex-1 text-sm text-blue-900 dark:text-blue-900">
+                <p class="flex-1 text-sm">
                     {{t "onboard.index.welcome-title" htmlSafe=true companyName=(t "app.name")}}
                     {{t "onboard.index.welcome-text"}}
                 </p>
@@ -35,9 +35,9 @@
                     {{/each}}
                 </div>
                 <div class="flex items-center py-3">
-                    <div class="flex-grow border-t border-gray-300 dark:border-gray-700"></div>
-                    <span class="px-3 text-xs font-medium text-gray-500 uppercase dark:text-gray-400">{{t "onboard.index.oauth-divider"}}</span>
-                    <div class="flex-grow border-t border-gray-300 dark:border-gray-700"></div>
+                    <div class="flex-grow border-t border-gray-300"></div>
+                    <span class="px-3 text-xs font-medium text-gray-500 uppercase">{{t "onboard.index.oauth-divider"}}</span>
+                    <div class="flex-grow border-t border-gray-300"></div>
                 </div>
             {{/if}}
 
@@ -105,6 +105,5 @@
                 <YieldedComponent @context={{ctx}} />
             </RegistryYield>
         </div>
-        <FleetbaseAttribution />
     </div>
 </div>

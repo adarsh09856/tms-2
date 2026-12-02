@@ -6,6 +6,7 @@ module.exports = {
     semi: true,
     singleQuote: true,
     printWidth: 190,
+    endOfLine: 'auto',
     overrides: [
         {
             files: '*.{hbs,js,ts}',

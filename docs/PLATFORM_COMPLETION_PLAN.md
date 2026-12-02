@@ -1,14 +1,14 @@
 # Transport Diary platform audit and completion plan
 
-Status: authoritative fresh-start scope, updated 2026-12-01. Historical audit notes below describe the prior checkout and are not proof of current live behavior.
+Status: authoritative fresh-start scope, updated 2026-12-02. Historical audit notes below describe the prior checkout and are not proof of current live behavior.
 
 ## Active scope — 2026-12-01
 
 ### Fresh source baseline
 
-- Main checkout: `E:\ai\aagent\tms\Kodewaves-TMS`, using the complete `fleetbase/fleetbase` root at `16efab7` with its pinned FleetOps, Ledger, Pallet, IAM, API, console and supporting modules. Keep one working tree; do not create duplicate clones or scratch project folders.
-- Include `fleetbase/storefront-app` as a root submodule at `e64cd4c`. It is the separate customer-facing commerce app, distinct from the signed-in TMS console. Keep its own build and product flows while sharing the Transport Diary brand and connected platform services.
-- `origin` is `https://github.com/adarsh09856/tms-2.git`; `fleetbase` remains the upstream reference. The target repository is currently public and empty. Because this is a private project, do not push source until its visibility is private. Push the complete root commit and submodule pointers, not a README-only commit.
+- Main checkout: `E:\ai\aagent\tms\Kodewaves-TMS`, using the complete `fleetbase/fleetbase` root with pinned FleetOps, Ledger, Pallet, IAM, API, console and supporting modules. Keep one working tree; do not create duplicate clones or scratch project folders.
+- Include `fleetbase/storefront-app` as the customer-facing web/mobile app, distinct from the signed-in TMS console. Keep its product flows while applying the Transport Diary brand and connected platform services.
+- `origin` is `https://github.com/adarsh09856/tms-2.git`; `fleetbase` remains the upstream reference. `tms-2` is private and its current `main` begins with a fresh root commit. Publish the reviewed Transport Diary changes to `origin` while preserving the upstream submodule references and all license files.
 - Preserve upstream `LICENSE.md`, every module/app notice, and required source/license access. Product UI uses Transport Diary branding; do not add Kodewaves build/source links to the signed-in shell.
 
 ### Product surfaces
@@ -42,7 +42,15 @@ Status: authoritative fresh-start scope, updated 2026-12-01. Historical audit no
 
 - Restore every upstream-pinned submodule to its exact gitlink and include `storefront-app`. Normalize public submodule URLs to HTTPS so recursive clones work without a contributor SSH key. Keep the current plan/spec files in this root.
 - Build and review the complete redesigned release from this checkout, then one grouped acceptance pass at desktop and phone widths. Push only after the repo is private and the source, license inventory, commit and submodule pins are verified.
-- The VPS inventory currently contains 8 production TMS containers, 7 review/acceptance containers, 12 other Kodewaves service containers, a BuildKit builder, and persistent database/cache/object/model volumes. A literal all-server wipe would stop unrelated products and may erase business data. No server containers, files or volumes have been changed. Before the requested clean server start, preserve a verified backup and explicitly scope whether “everything” includes unrelated services and persistent volumes; deploy the new TMS from the existing stack only after the redesigned release is ready. Do not add Docker stacks.
+- Production target: `https://tms.kodewaves.in` on VPS `50.6.44.226`, served from `/www/wwwroot/tms.kodewaves.in`. SSH host identity is verified. Use the hostname for product URLs and HTTPS checks; do not substitute the raw IP in customer-facing links.
+
+### Live release status — 2026-12-02
+
+- The production Ember console is deployed to `/www/wwwroot/tms.kodewaves.in/console/dist`; Nginx serves the SPA at `/`, `/dashboard`, `/auth/login`, and booking routes. Fresh HTTPS checks returned 200 for each route, the main console asset and onboarding API, and `nginx -t` passed. The API and socket services continue on the existing Compose project.
+- Initial platform setup created the `Karnataka Logistics Preview` workspace and its administrator. The account login was validated against the live API. The first-admin bootstrap path is closed after setup.
+- The web product page lives in the console at `/` and `/product`. `storefront-app` is the separate shopper store app, not the TMS marketing site; keep it in the product source but do not mount its customer flows into the staff console.
+- Public self-service workspace signup remains blocked at the Nginx layer while transactional email is configured with the log mailer. Do not advertise signup as available until delivery and verification email work end to end. The initial demo login is shared separately and must not be committed or published.
+- Server scope is TMS only. Preserve unrelated Kodewaves services, databases and volumes. Reuse the new VPS's existing web/server stack; do not start additional Docker stacks or duplicate containers. Deploy only after the built release and hostname route are verified.
 
 ## Historical audit context
 

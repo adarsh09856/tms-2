@@ -12,6 +12,7 @@ Router.map(function () {
     this.route('virtual', { path: '/~/:slug' }, function () {
         this.route('path', { path: '/*path' });
     });
+    this.route('product');
     this.route('install');
     this.route('onboard', function () {
         this.route('index', { path: '/' });

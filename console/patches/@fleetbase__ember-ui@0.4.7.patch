@@ -1,0 +1,13 @@
+diff --git a/index.js b/index.js
+index cea35e32350b8f6ee4be3127c3bc624dd1a411e9..a1b58b9af81a40449ac514aca24f521c14f3de5a 100644
+--- a/index.js
++++ b/index.js
+@@ -116,1 +116,1 @@ module.exports = {
+-        const intlTelInputPath = path.dirname(require.resolve('intl-tel-input')).replace(/build\/js$/, '');
++        const intlTelInputPath = path.resolve(path.dirname(require.resolve('intl-tel-input')), '..', '..');
+@@ -118,1 +118,1 @@ module.exports = {
+-            new Funnel(`${intlTelInputPath}/build/js`, {
++            new Funnel(path.join(intlTelInputPath, 'build', 'js'), {
+@@ -123,1 +123,1 @@ module.exports = {
+-            new Funnel(`${intlTelInputPath}/build/img`, {
++            new Funnel(path.join(intlTelInputPath, 'build', 'img'), {

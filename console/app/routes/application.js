@@ -109,6 +109,9 @@ export default class ApplicationRoute extends Route {
         }
 
         this.theme.initialize({ bodyClassNames });
+        // Transport Diary ships a light-only console; do not inherit a dark OS or
+        // account preference into the product shell.
+        this.theme.applyTheme('light', { persist: false });
     }
 
     /**

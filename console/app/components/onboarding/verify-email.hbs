@@ -1,14 +1,14 @@
 {{page-title (t "onboard.verify-email.header-title")}}
 
-<div class="flex items-center justify-center h-screen min-h-screen px-4 py-12 bg-gray-50 dark:bg-gray-900 sm:px-6 lg:px-8 overflow-y-scroll">
+<div class="td-standalone-page flex items-center justify-center min-h-screen px-4 py-12 overflow-y-auto">
     <div class="w-full max-w-md h-screen flex flex-col items-center justify-center py-4">
         {{#if this.initialized}}
-            <div class="bg-white dark:bg-gray-800 py-8 px-4 shadow rounded-lg w-full">
+            <div class="td-standalone-card py-8 px-4 w-full">
                 <div class="mb-6">
-                    <LinkTo @route="console" class="flex items-center justify-center">
-                        <LogoIcon @size="12" class="rounded-md" />
+                    <LinkTo @route="product" class="flex items-center justify-center" aria-label="Transport Diary product overview">
+                        <img src="/images/transport-diary-mark.svg" alt="Transport Diary" width="56" height="56" />
                     </LinkTo>
-                    <h2 class="mt-6 text-center text-lg font-extrabold text-gray-900 dark:text-white truncate">
+                    <h2 class="mt-6 text-center text-lg font-extrabold text-gray-900 truncate">
                         {{t "onboard.verify-email.title"}}
                     </h2>
                 </div>
@@ -39,7 +39,7 @@
                             @isLoading={{this.verify.isRunning}}
                             @disabled={{not this.verification.ready}}
                         />
-                        <a href="#" {{on "click" this.verification.didntReceiveCode}} class="text-sm text-blue-400 hover:text-blue-300">{{t "onboard.verify-email.didnt-receive-a-code"}}</a>
+                        <a href="#" {{on "click" this.verification.didntReceiveCode}} class="td-auth-link text-sm">{{t "onboard.verify-email.didnt-receive-a-code"}}</a>
                     </div>
 
                     {{#if this.verification.waiting}}
@@ -78,6 +78,5 @@
                 </form>
             </div>
         {{/if}}
-        <FleetbaseAttribution />
     </div>
 </div>

@@ -24,6 +24,7 @@ module.exports = {
         require: 'readonly',
     },
     rules: {
+        'prettier/prettier': ['error', { endOfLine: 'auto' }],
         'ember/no-array-prototype-extensions': 'off',
         'ember/no-computed-properties-in-native-classes': 'off',
         'ember/no-controller-access-in-routes': 'off',

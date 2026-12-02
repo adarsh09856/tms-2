@@ -1,6 +1,9 @@
-<div class="flex items-center justify-center min-h-screen px-4 py-12 bg-gray-50 dark:bg-gray-900 sm:px-6 lg:px-8">
-    <div class="w-full max-w-md">
+<div class="td-auth-shell">
+    <div class="td-auth-frame">
+        <LinkTo @route="product" class="td-auth-overview-link">Transport Diary <span>Product overview</span></LinkTo>
+        <div class="td-auth-content">
         {{outlet}}
-        <FleetbaseAttribution />
+        </div>
+        <footer class="td-auth-footer">© 2026 Transport Diary</footer>
     </div>
 </div>

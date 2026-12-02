@@ -58,15 +58,15 @@ module('Unit | Controller | console/admin/branding', function (hooks) {
         this.controller.model = brandModel();
     });
 
-    test('it offers a light and dark theme', function (assert) {
-        assert.deepEqual(this.controller.themeOptions, ['light', 'dark']);
+    test('it offers the light theme only', function (assert) {
+        assert.deepEqual(this.controller.themeOptions, ['light']);
     });
 
-    test('setTheme records the choice on the model and applies it', function (assert) {
+    test('setTheme keeps the branding light', function (assert) {
         this.controller.setTheme('dark');
 
-        assert.strictEqual(this.controller.model.default_theme, 'dark', 'the model is updated');
-        assert.deepEqual(this.theme.applied, ['dark'], 'the theme is applied immediately');
+        assert.strictEqual(this.controller.model.default_theme, 'light', 'the model is kept light');
+        assert.deepEqual(this.theme.applied, ['light'], 'the light theme is applied immediately');
     });
 
     test('unset clears a single key', function (assert) {
@@ -96,7 +96,7 @@ module('Unit | Controller | console/admin/branding', function (hooks) {
         this.controller.unsetIcon();
 
         assert.strictEqual(this.controller.model.icon_uuid, null);
-        assert.strictEqual(this.controller.model.icon_url, '/images/icon.png', 'the default icon is restored after clearing');
+        assert.strictEqual(this.controller.model.icon_url, '/images/transport-diary-mark.svg', 'the default icon is restored after clearing');
     });
 
     test('unsetLogo clears the logo and restores the default image', function (assert) {
@@ -105,7 +105,7 @@ module('Unit | Controller | console/admin/branding', function (hooks) {
         this.controller.unsetLogo();
 
         assert.strictEqual(this.controller.model.logo_uuid, null);
-        assert.strictEqual(this.controller.model.logo_url, '/images/fleetbase-logo-svg.svg', 'the default logo is restored after clearing');
+        assert.strictEqual(this.controller.model.logo_url, '/images/transport-diary-logo.svg', 'the default logo is restored after clearing');
     });
 
     test('save persists the brand and reports success', async function (assert) {
@@ -121,8 +121,8 @@ module('Unit | Controller | console/admin/branding', function (hooks) {
 
         await this.controller.save();
 
-        assert.strictEqual(this.controller.model.logo_url, '/images/fleetbase-logo-svg.svg');
-        assert.strictEqual(this.controller.model.icon_url, '/images/icon.png');
+        assert.strictEqual(this.controller.model.logo_url, '/images/transport-diary-logo.svg');
+        assert.strictEqual(this.controller.model.icon_url, '/images/transport-diary-mark.svg');
     });
 
     test('save leaves populated images alone', async function (assert) {

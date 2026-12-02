@@ -1,0 +1,8 @@
+{
+    "API_HOST": "https://tms.kodewaves.in",
+    "API_SECURE": true,
+    "SOCKETCLUSTER_HOST": "tms.kodewaves.in",
+    "SOCKETCLUSTER_PORT": 443,
+    "SOCKETCLUSTER_SECURE": true,
+    "SOCKETCLUSTER_PATH": "/socketcluster/"
+}

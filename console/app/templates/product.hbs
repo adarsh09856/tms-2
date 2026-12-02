@@ -1,0 +1,127 @@
+{{page-title "Transport Diary | Transport management"}}
+
+<div class="td-public-site">
+    <header class="td-site-header">
+        <LinkTo @route="product" class="td-site-brand" aria-label="Transport Diary home">
+            <img src="/images/transport-diary-mark.svg" alt="" width="48" height="48" />
+            <span>Transport Diary<small>TRANSPORT MANAGEMENT</small></span>
+        </LinkTo>
+        <nav class="td-site-nav" aria-label="Main navigation">
+            <a href="#platform">Platform</a>
+            <a href="#workflow">How it works</a>
+            <a href="#plans">Plans</a>
+            <a href="#about">About</a>
+        </nav>
+        <div class="td-site-actions">
+            <LinkTo @route="auth.login" class="td-site-signin">Sign in</LinkTo>
+            <LinkTo @route="onboard" class="td-button td-button-primary">Create workspace</LinkTo>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <section class="td-hero" aria-labelledby="td-hero-title">
+            <div class="td-hero-copy">
+                <h1 id="td-hero-title">Take every booking from pickup to proof.</h1>
+                <p class="td-hero-lede">Keep bookings, dispatch, drivers, fleet, delivery proof and finance together as the work moves through your team.</p>
+                <div class="td-hero-actions">
+                    <LinkTo @route="onboard" class="td-button td-button-primary">Create a company workspace <span aria-hidden="true">→</span></LinkTo>
+                    <a class="td-button td-button-secondary" href="#platform">Explore the platform</a>
+                </div>
+                <p class="td-hero-note">One job record carries the route, updates and delivery outcome.</p>
+            </div>
+
+            <div class="td-flow-panel" aria-label="Transport work from booking through reconciliation">
+                <div class="td-flow-heading">
+                    <span>One clear job history</span>
+                    <span class="td-flow-status"><span aria-hidden="true"></span>Connected workflow</span>
+                </div>
+                <ol class="td-flow-list">
+                    <li><span class="td-flow-index">01</span><span><strong>Book</strong><small>Customer, cargo, pickup and delivery</small></span><span class="td-flow-arrow" aria-hidden="true">→</span></li>
+                    <li><span class="td-flow-index">02</span><span><strong>Dispatch</strong><small>Schedule, driver and vehicle assignment</small></span><span class="td-flow-arrow" aria-hidden="true">→</span></li>
+                    <li><span class="td-flow-index">03</span><span><strong>Deliver</strong><small>Progress updates and delivery proof</small></span><span class="td-flow-arrow" aria-hidden="true">→</span></li>
+                    <li><span class="td-flow-index">04</span><span><strong>Reconcile</strong><small>Invoices, expenses and payments</small></span><span class="td-flow-arrow" aria-hidden="true">✓</span></li>
+                </ol>
+                <p class="td-flow-caption">The handoff stays visible from the first booking to the final proof.</p>
+            </div>
+        </section>
+
+        <section id="workflow" class="td-workflow-section" aria-labelledby="td-workflow-title">
+            <div class="td-section-intro">
+                <div>
+                    <h2 id="td-workflow-title">One job. Clear handoffs. A complete record.</h2>
+                </div>
+                <p>Transport Diary gives operations, fleet and finance teams a shared view of what is planned, what is moving and what still needs attention.</p>
+            </div>
+            <div class="td-step-grid">
+                <article><span class="td-step-number">01</span><h3>Record the booking</h3><p>Capture the customer, shipment, pickup and delivery details, and the agreed charges.</p></article>
+                <article><span class="td-step-number">02</span><h3>Plan and dispatch</h3><p>Organize the schedule and route, assign an available driver and vehicle, and follow readiness.</p></article>
+                <article><span class="td-step-number">03</span><h3>Confirm delivery</h3><p>Follow driver updates, review delivery proof and record the outcome for the team.</p></article>
+                <article><span class="td-step-number">04</span><h3>Close the work</h3><p>Bring trip expenses, invoices and payment follow-up into the same job history.</p></article>
+            </div>
+        </section>
+
+        <section id="platform" class="td-platform-section" aria-labelledby="td-platform-title">
+            <div class="td-section-intro td-section-intro-wide">
+                <div>
+                    <h2 id="td-platform-title">The tools your team needs, in the order work happens.</h2>
+                </div>
+                <p>Open the area you need from one organized workspace. Your company controls team access and its operational records.</p>
+            </div>
+            <div class="td-module-list">
+                <div><span>Bookings &amp; dispatch</span><span>Create jobs, plan routes and follow delivery progress</span></div>
+                <div><span>Fleet &amp; maintenance</span><span>Keep vehicles, drivers, service and documents in view</span></div>
+                <div><span>Finance &amp; reporting</span><span>Follow trip costs, invoices, payments and balances</span></div>
+                <div><span>Warehouse &amp; stock</span><span>Connect inventory work to transport operations</span></div>
+                <div><span>Tracking &amp; devices</span><span>Review available location and device information</span></div>
+                <div><span>Team &amp; access</span><span>Give staff access that matches their responsibilities</span></div>
+            </div>
+        </section>
+
+        <section id="about" class="td-audience-section" aria-labelledby="td-audience-title">
+            <div class="td-section-intro">
+                <div><h2 id="td-audience-title">A clearer day for every role.</h2></div>
+                <p>Each person can focus on the work and decisions their role is responsible for.</p>
+            </div>
+            <div class="td-role-grid">
+                <article><h3>Operations managers</h3><p>See booking readiness, dispatch status, delivery progress and exceptions together.</p></article>
+                <article><h3>Fleet teams</h3><p>Coordinate vehicle availability, driver assignments, inspections and maintenance.</p></article>
+                <article><h3>Drivers in the field</h3><p>Receive assigned work, follow stops, send status updates and record delivery outcomes.</p></article>
+            </div>
+        </section>
+
+        <section id="plans" class="td-plans-section" aria-labelledby="td-plans-title">
+            <div>
+                <h2 id="td-plans-title">A transport workspace shaped around your operation.</h2>
+                <p>Fleet size, teams and workflows vary. Share what your business needs and get a clear quote in Indian rupees before you decide.</p>
+            </div>
+            <LinkTo @route="onboard" class="td-button td-button-primary">Create a workspace <span aria-hidden="true">→</span></LinkTo>
+        </section>
+
+        <section class="td-faq-section" aria-labelledby="td-faq-title">
+            <div class="td-section-intro">
+                <div><h2 id="td-faq-title">Start with the work you run every day.</h2></div>
+                <p>Set up your company workspace and review the modules available for your team.</p>
+            </div>
+            <details><summary>Which parts of transport work can the platform organize?</summary><p>Bookings, dispatch, people, fleet, maintenance, tracking, finance and warehouse workflows are available in the platform. Access depends on your workspace setup.</p></details>
+            <details><summary>Can I control what each team member can access?</summary><p>Workspace permissions are used to keep access aligned with each team member’s role.</p></details>
+            <details><summary>How do I get started?</summary><p>Create a company workspace, then set up the people, vehicles, places and workflows your team uses.</p></details>
+        </section>
+
+        <section id="get-started" class="td-final-cta" aria-labelledby="td-final-title">
+            <div><h2 id="td-final-title">Bring your transport workflow into one place.</h2><p>Keep the team’s work connected from booking to delivery proof.</p></div>
+            <LinkTo @route="onboard" class="td-button td-button-light">Create a company workspace <span aria-hidden="true">→</span></LinkTo>
+        </section>
+    </main>
+
+    <footer class="td-site-footer">
+        <div class="td-site-footer-main">
+            <LinkTo @route="product" class="td-site-brand">
+                <img src="/images/transport-diary-mark.svg" alt="" width="44" height="44" />
+                <span>Transport Diary<small>Transport operations, connected.</small></span>
+            </LinkTo>
+            <div><strong>Platform</strong><a href="#platform">Capabilities</a><a href="#plans">Plans</a><LinkTo @route="onboard">Create workspace</LinkTo></div>
+            <div><strong>Company</strong><a href="#about">About Transport Diary</a><LinkTo @route="auth.login">Workspace sign in</LinkTo></div>
+        </div>
+        <div class="td-site-footer-bottom"><span>© 2026 Transport Diary</span><span>Transport management for transport teams and companies.</span></div>
+    </footer>
+</div>

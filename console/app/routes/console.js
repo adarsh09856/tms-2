@@ -21,6 +21,13 @@ export default class ConsoleRoute extends Route {
      * @memberof ConsoleRoute
      */
     async beforeModel(transition) {
+        // The root URL is also the product's public entry point. Keep authenticated
+        // users on the console dashboard, while letting signed-out visitors see the
+        // public Transport Diary overview instead of being dropped straight at login.
+        if (!this.session.isAuthenticated && transition.to?.name === 'console.home') {
+            return this.router.transitionTo('product');
+        }
+
         await this.session.requireAuthentication(transition, 'auth.login');
 
         this.hookService.execute('console:before-model', this.session, this.router, transition);

@@ -28,3 +28,5 @@ minimumReleaseAgeExclude:
   - '@fleetbase/valhalla-engine@0.1.0'
   - '@fleetbase/vroom-engine@0.1.0'
   - '@fleetbase/ai-engine@0.1.0'
+patchedDependencies:
+  '@fleetbase/ember-ui@0.4.7': patches/@fleetbase__ember-ui@0.4.7.patch

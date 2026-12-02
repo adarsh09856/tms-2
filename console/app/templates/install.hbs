@@ -1,11 +1,11 @@
-<div class="min-h-screen flex flex-col items-center justify-center px-6 py-12">
-    <div class="w-full max-w-xl border border-gray-800 bg-gray-900 shadow-md rounded-md p-8 text-center">
-        <img src="/images/icon.png" alt={{t "app.name"}} class="w-12 h-12 mx-auto" width="48" height="48" />
-        <h1 class="mt-4 text-2xl font-bold text-gray-50">{{t "install.not-configured-title"}}</h1>
-        <p class="mt-3 text-sm leading-6 text-gray-300">{{t "install.not-configured-message"}}</p>
+<div class="td-standalone-page min-h-screen flex flex-col items-center justify-center px-6 py-12">
+    <div class="td-standalone-card w-full max-w-xl p-8 text-center">
+        <img src="/images/transport-diary-mark.svg" alt={{t "app.name"}} class="w-12 h-12 mx-auto" width="48" height="48" />
+        <h1 class="mt-4 text-2xl font-bold text-gray-900">{{t "install.not-configured-title"}}</h1>
+        <p class="mt-3 text-sm leading-6 text-gray-600">{{t "install.not-configured-message"}}</p>
 
         {{#if this.isRefreshing}}
-            <p class="mt-4 text-sm font-medium text-sky-300">{{t "install.refreshing"}}</p>
+            <p class="mt-4 text-sm font-medium text-green-700">{{t "install.refreshing"}}</p>
         {{/if}}
 
         <div class="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
@@ -13,7 +13,7 @@
                 href={{this.runningLocallyDocsUrl}}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center justify-center rounded-md bg-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-sky-500"
+                class="td-button td-button-primary"
             >
                 <FaIcon @icon="book" class="mr-2" />
                 {{t "install.running-locally-docs"}}
@@ -22,12 +22,11 @@
                 href={{this.cloudDocsUrl}}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center justify-center rounded-md border border-gray-700 bg-gray-800 px-4 py-2 text-sm font-semibold text-gray-100 hover:bg-gray-700"
+                class="td-button td-button-secondary"
             >
                 <FaIcon @icon="cloud" class="mr-2" />
                 {{t "install.cloud-docs"}}
             </a>
         </div>
     </div>
-    <FleetbaseAttribution />
 </div>

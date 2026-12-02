@@ -33,12 +33,12 @@ export default class OnboardingFormComponent extends Component {
     @tracked offersHostedRouting = false;
 
     /**
-     * The admin's choice, on by default. Sent as `hosted_routing`; the API only
-     * registers when it is true.
+     * The admin's opt-in choice. Sent as `hosted_routing`; the API only registers
+     * when it is true.
      *
      * @var {Boolean}
      */
-    @tracked hostedRouting = true;
+    @tracked hostedRouting = false;
 
     constructor() {
         super(...arguments);
@@ -177,7 +177,7 @@ export default class OnboardingFormComponent extends Component {
                 this.session.isOnboarding().manuallyAuthenticate(token);
 
                 yield this.router.transitionTo('console');
-                return this.notifications.success('Welcome to Fleetbase!');
+                return this.notifications.success('Welcome to Transport Diary!');
             } else {
                 this.args.orchestrator.next();
                 this.urlSearchParams.setParamsToCurrentUrl({

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="title">
+  <title id="title">Transport Diary</title>
+  <rect width="48" height="48" rx="10" fill="#176b3a"/>
+  <path d="M8.5 13.5c5.5-2.4 10.8-1.8 15.5 1.6v22c-4.8-3.1-10-3.6-15.5-1.3z" fill="#f7f8ef"/>
+  <path d="M39.5 13.5c-5.5-2.4-10.8-1.8-15.5 1.6v22c4.8-3.1 10-3.6 15.5-1.3z" fill="#fffdf6"/>
+  <path d="M24 15.2v21.4M11.5 18c3.3-1.1 6.5-.8 9.4.8M11.5 23c3.3-1.1 6.5-.8 9.4.8M36.5 18c-3.3-1.1-6.5-.8-9.4.8M36.5 23c-3.3-1.1-6.5-.8-9.4.8" fill="none" stroke="#315a40" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M25.5 17.5v6l4 3-4 5" fill="none" stroke="#d7a83e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="25.5" cy="17.5" r="2" fill="#d7a83e"/>
+</svg>
