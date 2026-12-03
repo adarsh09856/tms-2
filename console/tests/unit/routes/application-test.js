@@ -211,20 +211,22 @@ module('Unit | Route | application', function (hooks) {
         assert.deepEqual(locales, ['en-US']);
     });
 
-    test('beforeModel sets up the session, waits for extensions, then runs the before-model hook', async function (assert) {
+    test('beforeModel does not let extension setup block application routing', async function (assert) {
         const route = this.owner.lookup('route:application');
         const calls = captureHooks(route);
         const order = [];
 
         patch(route.session, 'setup', async () => order.push('session'));
         patch(route.session, 'isAuthenticated', false);
-        patch(route.extensionManager, 'waitForBoot', async () => order.push('extensions'));
+        patch(route.extensionManager, 'waitForBoot', () => {
+            throw new Error('application routing must not wait for optional extension setup');
+        });
         withSearch(route, '');
 
         const transition = {};
         const result = await route.beforeModel(transition);
 
-        assert.deepEqual(order, ['session', 'extensions'], 'the session is set up before extensions are awaited');
+        assert.deepEqual(order, ['session'], 'the session is set up before the route hook runs');
         assert.strictEqual(calls.length, 1);
         assert.strictEqual(calls[0][0], 'application:before-model');
         assert.strictEqual(calls[0][3], transition);
@@ -238,7 +240,6 @@ module('Unit | Route | application', function (hooks) {
         captureHooks(route);
         patch(route.session, 'setup', async () => {});
         patch(route.session, 'isAuthenticated', true);
-        patch(route.extensionManager, 'waitForBoot', async () => {});
         withSearch(route, '?shift=fleet-ops/orders');
         patch(route.router, 'transitionTo', (routeName) => {
             transitionedTo = routeName;
@@ -259,7 +260,6 @@ module('Unit | Route | application', function (hooks) {
         captureHooks(route);
         patch(route.session, 'setup', async () => {});
         patch(route.session, 'isAuthenticated', false);
-        patch(route.extensionManager, 'waitForBoot', async () => {});
         withSearch(route, '?shift=fleet-ops/orders');
         patch(route.router, 'transitionTo', () => (transitioned = true));
 

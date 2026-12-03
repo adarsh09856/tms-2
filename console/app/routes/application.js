@@ -75,7 +75,6 @@ export default class ApplicationRoute extends Route {
      */
     async beforeModel(transition) {
         await this.session.setup();
-        await this.extensionManager.waitForBoot();
 
         this.hookService.execute('application:before-model', this.session, this.router, transition);
 
