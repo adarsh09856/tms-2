@@ -23,6 +23,7 @@ const RUNTIME_CONFIG_MAP = {
 const CACHE_KEY = 'fleetbase_runtime_config';
 const CACHE_VERSION_KEY = 'fleetbase_runtime_config_version';
 const CACHE_TTL = 1000 * 60 * 60; // 1 hour
+const RUNTIME_CONFIG_TIMEOUT_MS = 4000;
 
 /**
  * Coerce and sanitize runtime config values based on key.
@@ -153,21 +154,24 @@ export default async function loadRuntimeConfig() {
         return;
     }
 
-    const isProduction = config?.environment === 'production';
-    if (isProduction) {
-        // Try cache first
-        const cachedConfig = getCachedConfig();
-        if (cachedConfig) {
-            applyRuntimeConfig(cachedConfig);
-            return;
-        }
+    // Drop stale browser settings first; old localhost API hosts can otherwise
+    // keep this app disconnected after a server configuration change.
+    clearRuntimeConfigCache();
+
+    const cachedConfig = config?.environment === 'production' ? getCachedConfig() : null;
+    if (cachedConfig) {
+        applyRuntimeConfig(cachedConfig);
+        return;
     }
 
-    // Cache miss - fetch from server
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), RUNTIME_CONFIG_TIMEOUT_MS);
+
     try {
         const startTime = performance.now();
         const response = await fetch('/fleetbase.config.json', {
-            cache: 'default', // Use browser cache if available
+            cache: 'no-store',
+            signal: controller.signal,
         });
 
         if (!response.ok) {
@@ -176,14 +180,14 @@ export default async function loadRuntimeConfig() {
         }
 
         const runtimeConfig = await response.json();
-        const endTime = performance.now();
-
-        debug(`[Runtime Config] Fetched from server in ${(endTime - startTime).toFixed(2)}ms`);
-
-        // Apply and cache
         applyRuntimeConfig(runtimeConfig);
         setCachedConfig(runtimeConfig);
+
+        const endTime = performance.now();
+        debug('[Runtime Config] Fetched from server in ' + (endTime - startTime).toFixed(2) + 'ms');
     } catch (e) {
-        debug(`[Runtime Config] Failed to load runtime config: ${e.message}`);
+        debug('[Runtime Config] Failed to load runtime config: ' + e.message);
+    } finally {
+        clearTimeout(timeoutId);
     }
 }
