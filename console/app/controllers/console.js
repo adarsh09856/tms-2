@@ -1,4 +1,4 @@
-import Controller from '@ember/controller';
+import Controller, { inject as controller } from '@ember/controller';
 import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
 import { later } from '@ember/runloop';
@@ -7,6 +7,9 @@ import { isArray } from '@ember/array';
 import { dasherize } from '@ember/string';
 import first from '@fleetbase/ember-core/utils/first';
 import window from 'ember-window-mock';
+import workspaceNavigation, { companySearchSections } from '../utils/workspace-navigation';
+
+const HIDDEN_PROFILE_ITEMS = new Set(['discord', 'support-user-nav-item', 'changelog-user-nav-item', 'show-keyboard-shortcuts-user-nav-item', 'developers-user-nav-item']);
 
 export default class ConsoleController extends Controller {
     @service currentUser;
@@ -18,10 +21,91 @@ export default class ConsoleController extends Controller {
     @service intl;
     @service universe;
     @service abilities;
+    @service sidebarNavigator;
+    @service docsPanel;
+    @controller('console.admin') platformAdmin;
     @tracked organizations = [];
     @tracked menuItems = [];
     @tracked userMenuItems = [];
     @tracked organizationMenuItems = [];
+
+    @action customizeProfileMenu(items) {
+        const customized = [];
+
+        for (const item of items) {
+            if (HIDDEN_PROFILE_ITEMS.has(item.id) || item.component === 'layout/header/dark-mode-toggle') {
+                continue;
+            }
+
+            if (item.seperator && (!customized.length || customized.at(-1).seperator)) {
+                continue;
+            }
+
+            if (item.id === 'docs-user-nav-item') {
+                customized.push({
+                    id: item.id,
+                    wrapperClass: item.wrapperClass,
+                    icon: 'book-open',
+                    text: 'Transport Diary Help',
+                    onClick: () => this.docsPanel.open(),
+                });
+                continue;
+            }
+
+            customized.push(item);
+        }
+
+        if (this.currentUser.isAdmin && !this.isPlatformAdminArea) {
+            customized.push({
+                id: 'td-platform-admin-profile-link',
+                icon: 'shield-halved',
+                text: 'Platform administration',
+                onClick: () => this.router.transitionTo('console.admin.index'),
+            });
+        }
+
+        if (customized.at(-1)?.seperator) {
+            customized.pop();
+        }
+        items.splice(0, items.length, ...customized);
+    }
+
+    get isPlatformAdminArea() {
+        return this.router.currentRouteName?.startsWith('console.admin') === true;
+    }
+
+    get adminNavigationSections() {
+        if (!this.currentUser.isAdmin) {
+            return [];
+        }
+
+        const items = this.sidebarNavigator.normalizeItems(this.platformAdmin.navigationItems).filter((item) => item.type !== 'section');
+        const sections = [{ title: null, items: [] }];
+        for (const item of items) {
+            if (item.children?.length) {
+                sections.push({ title: item.label, items: item.children });
+            } else {
+                sections[0].items.push(item);
+            }
+        }
+        return sections.filter((section) => section.items.length);
+    }
+
+    get navigationSections() {
+        if (this.isPlatformAdminArea) {
+            return this.adminNavigationSections;
+        }
+        return workspaceNavigation.map(({ title, items }) => ({ title, items: this.sidebarNavigator.normalizeItems(items) })).filter((section) => section.items.length);
+    }
+
+    get navigationSearchItems() {
+        const sections = this.isPlatformAdminArea ? this.adminNavigationSections : companySearchSections;
+        return sections.flatMap(({ title, items }) => items.map((item) => ({ ...item, keywords: [...(item.keywords ?? []), title].filter(Boolean) })));
+    }
+
+    get canCreateBooking() {
+        return !this.isPlatformAdminArea && this.abilities.can('fleet-ops create order');
+    }
 
     get currentRouteClass() {
         return dasherize(this.router.currentRouteName.replace(/\./g, ' '));
@@ -54,7 +138,7 @@ export default class ConsoleController extends Controller {
      * @void
      */
     @action createOrJoinOrg() {
-        const currency = this.currentUser.company?.currency ?? this.currentUser.currency ?? 'USD';
+        const currency = this.currentUser.company?.currency ?? this.currentUser.currency ?? 'INR';
         const country = this.currentUser.company?.country ?? this.currentUser.country;
         const timezone = this.currentUser.company?.timezone ?? this.currentUser.whois('timezone');
 

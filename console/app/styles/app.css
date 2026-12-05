@@ -3,4 +3,5 @@
 @import 'tailwindcss/utilities';
 @import 'inter-ui/inter.css';
 @import 'console.css';
+@import 'workspace-help.css';
 @import 'td-sidebar-navigation.css';

@@ -1,0 +1,550 @@
+diff --git a/addon/components/account/form.hbs b/addon/components/account/form.hbs
+--- a/addon/components/account/form.hbs
++++ b/addon/components/account/form.hbs
+@@ -35,43 +35,7 @@
+             <InputGroup @name="Currency">
+                 <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
+                     <PowerSelect
+-                        @options={{array
+-                            "USD"
+-                            "EUR"
+-                            "GBP"
+-                            "AED"
+-                            "SAR"
+-                            "QAR"
+-                            "KWD"
+-                            "BHD"
+-                            "OMR"
+-                            "JOD"
+-                            "EGP"
+-                            "NGN"
+-                            "KES"
+-                            "GHS"
+-                            "ZAR"
+-                            "INR"
+-                            "PKR"
+-                            "BDT"
+-                            "MYR"
+-                            "SGD"
+-                            "IDR"
+-                            "PHP"
+-                            "THB"
+-                            "CNY"
+-                            "JPY"
+-                            "KRW"
+-                            "AUD"
+-                            "CAD"
+-                            "NZD"
+-                            "CHF"
+-                            "SEK"
+-                            "NOK"
+-                            "DKK"
+-                            "BRL"
+-                            "MXN"
+-                        }}
++                        @options={{array @resource.currency "INR"}}
+                         @selected={{@resource.currency}}
+                         @onChange={{fn (mut @resource.currency)}}
+                         @placeholder="Select currency"
+diff --git a/addon/components/invoice/form.js b/addon/components/invoice/form.js
+--- a/addon/components/invoice/form.js
++++ b/addon/components/invoice/form.js
+@@ -62,7 +62,7 @@
+     }
+ 
+     get companyCurrency() {
+-        return this.currentUser.getCompany()?.currency ?? 'USD';
++        return this.currentUser.getCompany()?.currency ?? 'INR';
+     }
+ 
+     constructor() {
+diff --git a/addon/components/journal/form.hbs b/addon/components/journal/form.hbs
+--- a/addon/components/journal/form.hbs
++++ b/addon/components/journal/form.hbs
+@@ -35,43 +35,7 @@
+             <InputGroup @name="Currency">
+                 <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
+                     <PowerSelect
+-                        @options={{array
+-                            "USD"
+-                            "EUR"
+-                            "GBP"
+-                            "AED"
+-                            "SAR"
+-                            "QAR"
+-                            "KWD"
+-                            "BHD"
+-                            "OMR"
+-                            "JOD"
+-                            "EGP"
+-                            "NGN"
+-                            "KES"
+-                            "GHS"
+-                            "ZAR"
+-                            "INR"
+-                            "PKR"
+-                            "BDT"
+-                            "MYR"
+-                            "SGD"
+-                            "IDR"
+-                            "PHP"
+-                            "THB"
+-                            "CNY"
+-                            "JPY"
+-                            "KRW"
+-                            "AUD"
+-                            "CAD"
+-                            "NZD"
+-                            "CHF"
+-                            "SEK"
+-                            "NOK"
+-                            "DKK"
+-                            "BRL"
+-                            "MXN"
+-                        }}
++                        @options={{array @resource.currency "INR"}}
+                         @selected={{@resource.currency}}
+                         @onChange={{fn (mut @resource.currency)}}
+                         @placeholder="Select currency"
+diff --git a/addon/components/transaction/form.hbs b/addon/components/transaction/form.hbs
+--- a/addon/components/transaction/form.hbs
++++ b/addon/components/transaction/form.hbs
+@@ -59,43 +59,7 @@
+             <InputGroup @name="Currency">
+                 <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
+                     <PowerSelect
+-                        @options={{array
+-                            "USD"
+-                            "EUR"
+-                            "GBP"
+-                            "AED"
+-                            "SAR"
+-                            "QAR"
+-                            "KWD"
+-                            "BHD"
+-                            "OMR"
+-                            "JOD"
+-                            "EGP"
+-                            "NGN"
+-                            "KES"
+-                            "GHS"
+-                            "ZAR"
+-                            "INR"
+-                            "PKR"
+-                            "BDT"
+-                            "MYR"
+-                            "SGD"
+-                            "IDR"
+-                            "PHP"
+-                            "THB"
+-                            "CNY"
+-                            "JPY"
+-                            "KRW"
+-                            "AUD"
+-                            "CAD"
+-                            "NZD"
+-                            "CHF"
+-                            "SEK"
+-                            "NOK"
+-                            "DKK"
+-                            "BRL"
+-                            "MXN"
+-                        }}
++                        @options={{array @resource.currency "INR"}}
+                         @selected={{@resource.currency}}
+                         @onChange={{fn (mut @resource.currency)}}
+                         @placeholder="Select currency"
+diff --git a/addon/components/wallet/form.hbs b/addon/components/wallet/form.hbs
+--- a/addon/components/wallet/form.hbs
++++ b/addon/components/wallet/form.hbs
+@@ -31,43 +31,7 @@
+             <InputGroup @name="Currency">
+                 <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
+                     <PowerSelect
+-                        @options={{array
+-                            "USD"
+-                            "EUR"
+-                            "GBP"
+-                            "AED"
+-                            "SAR"
+-                            "QAR"
+-                            "KWD"
+-                            "BHD"
+-                            "OMR"
+-                            "JOD"
+-                            "EGP"
+-                            "NGN"
+-                            "KES"
+-                            "GHS"
+-                            "ZAR"
+-                            "INR"
+-                            "PKR"
+-                            "BDT"
+-                            "MYR"
+-                            "SGD"
+-                            "IDR"
+-                            "PHP"
+-                            "THB"
+-                            "CNY"
+-                            "JPY"
+-                            "KRW"
+-                            "AUD"
+-                            "CAD"
+-                            "NZD"
+-                            "CHF"
+-                            "SEK"
+-                            "NOK"
+-                            "DKK"
+-                            "BRL"
+-                            "MXN"
+-                        }}
++                        @options={{array @resource.currency "INR"}}
+                         @selected={{@resource.currency}}
+                         @onChange={{fn (mut @resource.currency)}}
+                         @placeholder="Select currency"
+diff --git a/addon/components/widget/activity-feed.js b/addon/components/widget/activity-feed.js
+--- a/addon/components/widget/activity-feed.js
++++ b/addon/components/widget/activity-feed.js
+@@ -10,7 +10,7 @@
+     @tracked error = null;
+ 
+     get companyCurrency() {
+-        return this.currentUser.company?.currency ?? this.currentUser.whoisData?.currency?.code ?? 'USD';
++        return this.currentUser.company?.currency ?? this.currentUser.whoisData?.currency?.code ?? 'INR';
+     }
+ 
+     constructor() {
+diff --git a/addon/components/widget/ar-aging.js b/addon/components/widget/ar-aging.js
+--- a/addon/components/widget/ar-aging.js
++++ b/addon/components/widget/ar-aging.js
+@@ -9,7 +9,7 @@
+     @tracked buckets = null;
+ 
+     get companyCurrency() {
+-        return this.currentUser.company?.currency ?? this.currentUser.whoisData?.currency?.code ?? 'USD';
++        return this.currentUser.company?.currency ?? this.currentUser.whoisData?.currency?.code ?? 'INR';
+     }
+ 
+     constructor() {
+diff --git a/addon/components/widget/cash-flow-summary.js b/addon/components/widget/cash-flow-summary.js
+--- a/addon/components/widget/cash-flow-summary.js
++++ b/addon/components/widget/cash-flow-summary.js
+@@ -6,6 +6,7 @@
+ 
+ export default class WidgetCashFlowSummaryComponent extends Component {
+     @service fetch;
++    @service currentUser;
+     @service ledgerDashboard;
+ 
+     @tracked data = null;
+@@ -17,8 +18,15 @@
+         this.load.perform();
+     }
+ 
++    get companyCurrency() {
++        return this.currentUser.getCompany()?.currency ?? this.currentUser.company?.currency ?? this.currentUser.whoisData?.currency?.code ?? 'INR';
++    }
++
+     get formattedNetChange() {
+-        return formatCurrency(this.data?.net_cash_change ?? 0, this.data?.currency ?? 'USD');
++        const amount = this.data?.net_cash_change ?? 0;
++        const currency = Number(amount) === 0 ? this.companyCurrency : (this.data?.currency ?? this.companyCurrency);
++
++        return formatCurrency(amount, currency);
+     }
+ 
+     get labels() {
+diff --git a/addon/components/widget/invoice-summary.js b/addon/components/widget/invoice-summary.js
+--- a/addon/components/widget/invoice-summary.js
++++ b/addon/components/widget/invoice-summary.js
+@@ -9,7 +9,7 @@
+     @tracked counts = null;
+ 
+     get companyCurrency() {
+-        return this.currentUser.company?.currency ?? this.currentUser.whoisData?.currency?.code ?? 'USD';
++        return this.currentUser.company?.currency ?? this.currentUser.whoisData?.currency?.code ?? 'INR';
+     }
+ 
+     constructor() {
+diff --git a/addon/components/widget/ledger-kpi-tile.js b/addon/components/widget/ledger-kpi-tile.js
+--- a/addon/components/widget/ledger-kpi-tile.js
++++ b/addon/components/widget/ledger-kpi-tile.js
+@@ -6,6 +6,7 @@
+ 
+ export default class WidgetLedgerKpiTileComponent extends Component {
+     @service fetch;
++    @service currentUser;
+     @service ledgerDashboard;
+ 
+     @tracked data = null;
+@@ -21,6 +22,10 @@
+         return this.data?.metrics?.[this.args.metric] ?? {};
+     }
+ 
++    get companyCurrency() {
++        return this.currentUser.getCompany()?.currency ?? this.currentUser.company?.currency ?? this.currentUser.whoisData?.currency?.code ?? 'INR';
++    }
++
+     get title() {
+         return this.args.title ?? this.metric.label ?? 'Metric';
+     }
+@@ -33,7 +38,11 @@
+         const value = this.metric.value ?? 0;
+ 
+         if (this.metric.format === 'money') {
+-            return formatCurrency(value, this.metric.currency ?? this.data?.currency ?? 'USD');
++            const currency = Number(value) === 0
++                ? this.companyCurrency
++                : (this.metric.currency ?? this.data?.currency ?? this.companyCurrency);
++
++            return formatCurrency(value, currency);
+         }
+ 
+         if (this.metric.format === 'percent') {
+diff --git a/addon/components/widget/overview.js b/addon/components/widget/overview.js
+--- a/addon/components/widget/overview.js
++++ b/addon/components/widget/overview.js
+@@ -9,7 +9,7 @@
+     @tracked data = null;
+ 
+     get companyCurrency() {
+-        return this.currentUser.company?.currency ?? this.currentUser.whoisData?.currency?.code ?? 'USD';
++        return this.currentUser.company?.currency ?? this.currentUser.whoisData?.currency?.code ?? 'INR';
+     }
+ 
+     constructor() {
+diff --git a/addon/components/widget/revenue-chart.js b/addon/components/widget/revenue-chart.js
+--- a/addon/components/widget/revenue-chart.js
++++ b/addon/components/widget/revenue-chart.js
+@@ -9,7 +9,7 @@
+     @tracked data = [];
+ 
+     get companyCurrency() {
+-        return this.currentUser.company?.currency ?? this.currentUser.whoisData?.currency?.code ?? 'USD';
++        return this.currentUser.company?.currency ?? this.currentUser.whoisData?.currency?.code ?? 'INR';
+     }
+ 
+     constructor() {
+diff --git a/addon/components/widget/revenue-trend.js b/addon/components/widget/revenue-trend.js
+--- a/addon/components/widget/revenue-trend.js
++++ b/addon/components/widget/revenue-trend.js
+@@ -6,6 +6,7 @@
+ 
+ export default class WidgetRevenueTrendComponent extends Component {
+     @service fetch;
++    @service currentUser;
+     @service ledgerDashboard;
+ 
+     @tracked data = null;
+@@ -29,12 +30,23 @@
+         return this.formatMinorCurrency(this.data?.summary?.net ?? 0);
+     }
+ 
++    get companyCurrency() {
++        return this.currentUser.getCompany()?.currency ?? this.currentUser.company?.currency ?? this.currentUser.whoisData?.currency?.code ?? 'INR';
++    }
++
+     get currencyCode() {
+-        return this.data?.currency ?? 'USD';
++        const values = [
++            this.data?.summary?.revenue,
++            this.data?.summary?.net,
++            ...(this.data?.datasets?.flatMap((dataset) => dataset.data ?? []) ?? []),
++        ];
++        const hasRecordedAmounts = values.some((value) => Number.isFinite(Number(value)) && Number(value) !== 0);
++
++        return hasRecordedAmounts ? (this.data?.currency ?? this.companyCurrency) : this.companyCurrency;
+     }
+ 
+     get currency() {
+-        return getCurrency(this.currencyCode) ?? getCurrency('USD');
++        return getCurrency(this.currencyCode) ?? getCurrency('INR');
+     }
+ 
+     get currencyDivisor() {
+diff --git a/addon/components/widget/top-wallets.js b/addon/components/widget/top-wallets.js
+--- a/addon/components/widget/top-wallets.js
++++ b/addon/components/widget/top-wallets.js
+@@ -9,7 +9,7 @@
+     @tracked wallets = [];
+ 
+     get companyCurrency() {
+-        return this.currentUser.company?.currency ?? this.currentUser.whoisData?.currency?.code ?? 'USD';
++        return this.currentUser.company?.currency ?? this.currentUser.whoisData?.currency?.code ?? 'INR';
+     }
+ 
+     constructor() {
+diff --git a/addon/components/widget/wallet-balances.js b/addon/components/widget/wallet-balances.js
+--- a/addon/components/widget/wallet-balances.js
++++ b/addon/components/widget/wallet-balances.js
+@@ -12,7 +12,7 @@
+     @tracked error = null;
+ 
+     get companyCurrency() {
+-        return this.currentUser.company?.currency ?? this.currentUser.whoisData?.currency?.code ?? 'USD';
++        return this.currentUser.company?.currency ?? this.currentUser.whoisData?.currency?.code ?? 'INR';
+     }
+ 
+     constructor() {
+diff --git a/addon/controllers/accounting/accounts/index/new.js b/addon/controllers/accounting/accounts/index/new.js
+--- a/addon/controllers/accounting/accounts/index/new.js
++++ b/addon/controllers/accounting/accounts/index/new.js
+@@ -6,7 +6,7 @@
+ 
+ const DEFAULT_PROPERTIES = {
+     status: 'active',
+-    currency: 'USD',
++    currency: 'INR',
+     type: 'asset',
+ };
+ 
+diff --git a/addon/controllers/accounting/journal/index/new.js b/addon/controllers/accounting/journal/index/new.js
+--- a/addon/controllers/accounting/journal/index/new.js
++++ b/addon/controllers/accounting/journal/index/new.js
+@@ -6,7 +6,7 @@
+ 
+ const DEFAULT_PROPERTIES = {
+     type: 'standard',
+-    currency: 'USD',
++    currency: 'INR',
+     is_system_entry: false,
+ };
+ 
+diff --git a/addon/controllers/billing/invoices/index/new.js b/addon/controllers/billing/invoices/index/new.js
+--- a/addon/controllers/billing/invoices/index/new.js
++++ b/addon/controllers/billing/invoices/index/new.js
+@@ -108,8 +108,8 @@
+      */
+     _companyCurrency() {
+         const companyId = this.currentUser.companyId;
+-        if (!companyId) return 'USD';
++        if (!companyId) return 'INR';
+         const org = (this.currentUser.organizations || []).find((o) => o.uuid === companyId || o.id === companyId);
+-        return org?.currency ?? 'USD';
++        return org?.currency ?? 'INR';
+     }
+ }
+diff --git a/addon/controllers/payments/wallets/index/new.js b/addon/controllers/payments/wallets/index/new.js
+--- a/addon/controllers/payments/wallets/index/new.js
++++ b/addon/controllers/payments/wallets/index/new.js
+@@ -6,7 +6,7 @@
+ 
+ const DEFAULT_PROPERTIES = {
+     status: 'active',
+-    currency: 'USD',
++    currency: 'INR',
+     type: 'customer',
+     is_frozen: false,
+ };
+diff --git a/addon/controllers/reports/ar-aging.js b/addon/controllers/reports/ar-aging.js
+--- a/addon/controllers/reports/ar-aging.js
++++ b/addon/controllers/reports/ar-aging.js
+@@ -13,7 +13,7 @@
+     @tracked as_of = null;
+ 
+     get companyCurrency() {
+-        return this.currentUser.getCompany()?.currency ?? 'USD';
++        return this.currentUser.getCompany()?.currency ?? 'INR';
+     }
+ 
+     get bucketList() {
+diff --git a/addon/controllers/reports/balance-sheet.js b/addon/controllers/reports/balance-sheet.js
+--- a/addon/controllers/reports/balance-sheet.js
++++ b/addon/controllers/reports/balance-sheet.js
+@@ -14,7 +14,7 @@
+     @tracked as_of = null;
+ 
+     get companyCurrency() {
+-        return this.currentUser.getCompany()?.currency ?? 'USD';
++        return this.currentUser.getCompany()?.currency ?? 'INR';
+     }
+ 
+     @task *loadReport() {
+diff --git a/addon/controllers/reports/cash-flow.js b/addon/controllers/reports/cash-flow.js
+--- a/addon/controllers/reports/cash-flow.js
++++ b/addon/controllers/reports/cash-flow.js
+@@ -15,7 +15,7 @@
+     @tracked end_date = null;
+ 
+     get companyCurrency() {
+-        return this.currentUser.getCompany()?.currency ?? 'USD';
++        return this.currentUser.getCompany()?.currency ?? 'INR';
+     }
+ 
+     @task *loadReport() {
+diff --git a/addon/controllers/reports/income-statement.js b/addon/controllers/reports/income-statement.js
+--- a/addon/controllers/reports/income-statement.js
++++ b/addon/controllers/reports/income-statement.js
+@@ -15,7 +15,7 @@
+     @tracked end_date = null;
+ 
+     get companyCurrency() {
+-        return this.currentUser.getCompany()?.currency ?? 'USD';
++        return this.currentUser.getCompany()?.currency ?? 'INR';
+     }
+ 
+     @task *loadReport() {
+diff --git a/addon/controllers/reports/trial-balance.js b/addon/controllers/reports/trial-balance.js
+--- a/addon/controllers/reports/trial-balance.js
++++ b/addon/controllers/reports/trial-balance.js
+@@ -13,7 +13,7 @@
+     @tracked as_of = null;
+ 
+     get companyCurrency() {
+-        return this.currentUser.getCompany()?.currency ?? 'USD';
++        return this.currentUser.getCompany()?.currency ?? 'INR';
+     }
+ 
+     @task *loadReport() {
+diff --git a/addon/controllers/reports/wallet-summary.js b/addon/controllers/reports/wallet-summary.js
+--- a/addon/controllers/reports/wallet-summary.js
++++ b/addon/controllers/reports/wallet-summary.js
+@@ -15,7 +15,7 @@
+     @tracked date_to = null;
+ 
+     get companyCurrency() {
+-        return this.currentUser.getCompany()?.currency ?? 'USD';
++        return this.currentUser.getCompany()?.currency ?? 'INR';
+     }
+ 
+     get periodStats() {
+diff --git a/addon/controllers/settings/accounting.js b/addon/controllers/settings/accounting.js
+--- a/addon/controllers/settings/accounting.js
++++ b/addon/controllers/settings/accounting.js
+@@ -57,13 +57,13 @@
+      * currentUser.organizations is @tracked and populated by loadOrganizations()
+      * during promiseUser() — it is always available by the time any console
+      * route is activated. Reading it in a getter is safe (no store.peekRecord,
+-     * no mutation). Falls back to 'USD' if the org record is not yet loaded.
++     * no mutation). Falls back to 'INR' if the org record is not yet loaded.
+      */
+     get companyCurrency() {
+         const companyId = this.currentUser.companyId;
+-        if (!companyId) return 'USD';
++        if (!companyId) return 'INR';
+         const org = this.currentUser.organizations.find((o) => o.uuid === companyId || o.id === companyId);
+-        return org?.currency ?? 'USD';
++        return org?.currency ?? 'INR';
+     }
+ 
+     /**
+diff --git a/addon/controllers/settings/invoice.js b/addon/controllers/settings/invoice.js
+--- a/addon/controllers/settings/invoice.js
++++ b/addon/controllers/settings/invoice.js
+@@ -52,13 +52,13 @@
+      * currentUser.organizations is @tracked and populated by loadOrganizations()
+      * during promiseUser() — it is always available by the time any console
+      * route is activated. Reading it in a getter is safe (no store.peekRecord,
+-     * no mutation). Falls back to 'USD' if the org record is not yet loaded.
++     * no mutation). Falls back to 'INR' if the org record is not yet loaded.
+      */
+     get companyCurrency() {
+         const companyId = this.currentUser.companyId;
+-        if (!companyId) return 'USD';
++        if (!companyId) return 'INR';
+         const org = this.currentUser.organizations.find((o) => o.uuid === companyId || o.id === companyId);
+-        return org?.currency ?? 'USD';
++        return org?.currency ?? 'INR';
+     }
+ 
+     /**

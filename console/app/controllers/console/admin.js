@@ -8,14 +8,34 @@ export default class ConsoleAdminController extends Controller {
     @service intl;
 
     get navigationItems() {
+        const [overview, organizations, branding, platformApiToken, scheduleMonitor] = this.coreNavigationItems;
+        const adminGroup = (id, label, children, icon, metadata = {}) => (children.length ? [{ id: `platform-admin-${id}`, label, icon, type: 'group', children, ...metadata }] : []);
+        const extensionPanelItems = this.registryPanelItems.flatMap((panel) =>
+            adminGroup(`extension-${panel.id}`, panel.label, panel.children, panel.icon, {
+                description: panel.description,
+                permission: panel.permission,
+                visible: panel.visible,
+                keywords: panel.keywords,
+            })
+        );
+        const extensionAdminItems = this.registryNavigationItems;
+
         return [
-            ...this.coreNavigationItems,
-            ...this.registryNavigationItems,
-            ...this.registryPanelItems,
-            this.apiTrafficNavigationItem,
-            this.databaseBackupsNavigationItem,
-            this.authConfigNavigationItem,
-            this.systemConfigNavigationItem,
+            { id: 'platform-admin-heading', label: 'Platform Admin', type: 'section' },
+            {
+                label: 'Operations workspace',
+                description: 'Return to the transport company workspace.',
+                icon: 'arrow-left',
+                route: 'console.home',
+                keywords: ['operations', 'company', 'workspace', 'transport'],
+            },
+            overview,
+            ...adminGroup('companies', 'Companies & setup', [organizations, branding], 'building'),
+            ...adminGroup('monitoring', 'Monitoring & API', [scheduleMonitor, ...this.apiTrafficNavigationItem.children, this.databaseBackupsNavigationItem], 'chart-line'),
+            ...adminGroup('security', 'Security & access', [platformApiToken, ...this.authConfigNavigationItem.children], 'shield-halved'),
+            ...adminGroup('services', 'Platform services', this.systemConfigNavigationItem.children, 'sliders'),
+            ...adminGroup('extensions', 'Extension administration', extensionAdminItems, 'plug'),
+            ...extensionPanelItems,
         ];
     }
 
@@ -133,7 +153,7 @@ export default class ConsoleAdminController extends Controller {
     get authConfigNavigationItem() {
         return {
             label: 'Auth Config',
-            description: 'Configure how people sign in: OAuth providers, apps that sign in with Fleetbase, and two-factor authentication.',
+            description: 'Configure how people sign in: OAuth providers, connected apps and two-factor authentication.',
             icon: 'user-shield',
             keywords: ['auth', 'authentication', 'sign in', 'login', 'security'],
             children: [
@@ -146,10 +166,10 @@ export default class ConsoleAdminController extends Controller {
                 },
                 {
                     label: this.intl.t('console.admin.menu.oauth-apps'),
-                    description: 'Register apps that offer “Continue with Fleetbase”, rotate their secrets and see who authorized them.',
+                    description: 'Register connected apps, rotate their secrets and review who authorized them.',
                     icon: 'plug',
                     route: 'console.admin.oauth-apps',
-                    keywords: ['oauth', 'openid', 'oidc', 'apps', 'clients', 'continue with fleetbase', 'apphelm', 'consent'],
+                    keywords: ['oauth', 'openid', 'oidc', 'apps', 'clients', 'consent'],
                 },
                 {
                     label: this.intl.t('console.admin.menu.2fa-config'),

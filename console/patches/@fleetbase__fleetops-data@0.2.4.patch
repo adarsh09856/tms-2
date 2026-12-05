@@ -1,0 +1,12 @@
+diff --git a/addon/models/entity.js b/addon/models/entity.js
+--- a/addon/models/entity.js
++++ b/addon/models/entity.js
+@@ -34,7 +34,7 @@
+     })
+     photo_url;
+     @attr('string', {
+-        defaultValue: 'USD',
++        defaultValue: 'INR',
+     })
+     currency;
+     @attr('string') barcode;

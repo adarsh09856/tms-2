@@ -1,0 +1,102 @@
+.td-help-panel {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(100%, 460px);
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid #e5e3dc;
+    color: #272824;
+    background: #fff;
+    color-scheme: light;
+}
+
+.td-help-panel::backdrop {
+    background-color: rgb(25 25 23 / 32%);
+}
+
+.td-help-header {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 64px;
+    padding: 8px clamp(16px, 4vw, 28px);
+    border-bottom: 1px solid #e5e3dc;
+    background: #fff;
+}
+
+.td-help-header h2 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 650;
+    line-height: 1.35;
+}
+
+.td-help-close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    color: #4f4d47;
+}
+
+.td-help-panel button:focus-visible {
+    outline: 2px solid #2b2c29;
+    outline-offset: 2px;
+}
+
+.td-help-content {
+    padding: 24px clamp(16px, 4vw, 28px) 32px;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+}
+
+.td-help-content h3 {
+    margin: 24px 0 8px;
+    font-size: 1rem;
+    font-weight: 650;
+}
+
+.td-help-content ol {
+    display: grid;
+    gap: 10px;
+    padding-inline-start: 1.4rem;
+    list-style: decimal;
+}
+
+.td-help-content li::marker {
+    color: #2b2c29;
+    font-weight: 650;
+}
+
+.td-help-guide {
+    display: grid;
+    grid-template-columns: 20px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-top: 16px;
+    padding: 12px 14px;
+    border: 1px solid #e5e3dc;
+    border-radius: 8px;
+    color: #2b2c29;
+    text-align: left;
+}
+
+.td-help-guide small {
+    display: block;
+    color: #6d6b65;
+}
+
+.td-help-close:hover,
+.td-help-guide:hover {
+    background: #f1f0eb;
+}

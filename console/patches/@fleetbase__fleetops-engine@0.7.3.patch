@@ -1,0 +1,588 @@
+diff --git a/addon/components/ai/route-preview-map.js b/addon/components/ai/route-preview-map.js
+--- a/addon/components/ai/route-preview-map.js
++++ b/addon/components/ai/route-preview-map.js
+@@ -115,7 +115,7 @@
+     }
+ 
+     get center() {
+-        const [lat, lng] = this.coordinates[0] ?? [1.3521, 103.8198];
++        const [lat, lng] = this.coordinates[0] ?? [12.9716, 77.5946];
+ 
+         return { lat, lng };
+     }
+diff --git a/addon/components/equipment/form.hbs b/addon/components/equipment/form.hbs
+--- a/addon/components/equipment/form.hbs
++++ b/addon/components/equipment/form.hbs
+@@ -152,7 +152,7 @@
+                 <MoneyInput
+                     class="w-full"
+                     @value={{@resource.purchase_price}}
+-                    @currency={{or @resource.currency "USD"}}
++                    @currency={{or @resource.currency "INR"}}
+                     @onChange={{fn (mut @resource.purchase_price)}}
+                     @disabled={{cannot-write @resource}}
+                 />
+diff --git a/addon/components/layout/fleet-ops-sidebar.hbs b/addon/components/layout/fleet-ops-sidebar.hbs
+--- a/addon/components/layout/fleet-ops-sidebar.hbs
++++ b/addon/components/layout/fleet-ops-sidebar.hbs
+@@ -1,21 +1,18 @@
+-<Layout::Sidebar::Navigator
+-    @items={{this.navigationItems}}
+-    @primaryAction={{this.createOrderAction}}
+-    @searchPlaceholder="Search Fleet-Ops..."
+-    @searchProvider={{this.searchNavigation}}
+-    @shouldSyncInitialActiveParent={{this.shouldSyncInitialActiveParent}}
+-    class="fleet-ops-sidebar-navigator"
+->
+-    <:footer as |state|>
+-        {{#if (or (not state.isNested) (eq state.currentParent.id "operations"))}}
+-            <Layout::FleetOpsSidebar::OperationsMonitor />
+-        {{/if}}
+-
+-        {{#each (get this.footerRegistryComponents (or state.currentParent.id "root")) as |menuItem|}}
+-            {{component menuItem.component}}
+-        {{/each}}
+-    </:footer>
+-</Layout::Sidebar::Navigator>
++{{#unless this.isPlatformAdminArea}}
++    <Layout::Sidebar::Navigator
++        @items={{this.navigationItems}}
++        @inlineGroups={{true}}
++        @enableSearchShortcut={{false}}
++        @shouldSyncInitialActiveParent={{false}}
++        class="fleet-ops-sidebar-navigator td-sidebar-navigator"
++        aria-label="Company navigation"
++    >
++        <:footer>
++            {{#each (get this.footerRegistryComponents "root") as |menuItem|}}
++                {{component menuItem.component}}
++            {{/each}}
++        </:footer>
++    </Layout::Sidebar::Navigator>
++{{/unless}}
+ 
+ {{yield}}
+-<Spacer @height="10px" />
+diff --git a/addon/components/layout/fleet-ops-sidebar.js b/addon/components/layout/fleet-ops-sidebar.js
+--- a/addon/components/layout/fleet-ops-sidebar.js
++++ b/addon/components/layout/fleet-ops-sidebar.js
+@@ -13,12 +13,16 @@
+     settings: 'universeSettingsMenuItems',
+ };
+ 
++const PEOPLE_ROUTE = /(?:drivers|vendors|contacts|customers|employees)/i;
++const FLEET_ROUTE = /(?:vehicles|trailers|fleets|places)/i;
++
+ export default class LayoutFleetOpsSidebarComponent extends Component {
+     @service universe;
+     @service('universe/menu-service') menuService;
+     @service intl;
+     @service abilities;
+     @service fetch;
++    @service router;
+ 
+     @tracked routePrefix = 'console.fleet-ops.';
+     @tracked universeMenuItems = [];
+@@ -46,70 +50,133 @@
+         };
+     }
+ 
++    get isPlatformAdminArea() {
++        return this.router.currentRouteName?.startsWith('console.admin') === true;
++    }
++
+     get navigationItems() {
+-        const coreBranches = [
+-            this.createBranch({
+-                id: 'operations',
+-                label: this.intl.t('menu.operations'),
+-                icon: 'circle-nodes',
+-                route: 'operations',
+-                defaultRoute: 'operations.orders',
+-                keywords: ['dispatch', 'orders', 'live map', 'track vehicles', 'drivers online', 'vehicles online'],
+-                children: this.operationsItems,
+-            }),
+-            this.createBranch({
+-                id: 'resources',
+-                label: this.intl.t('menu.resources'),
+-                icon: 'truck',
+-                route: 'management',
+-                defaultRoute: 'management.index',
+-                requiresVisibleChildren: true,
+-                keywords: ['drivers', 'vehicles', 'fleets', 'contacts', 'places'],
+-                children: this.resourcesItems,
+-            }),
+-            this.createBranch({
+-                id: 'maintenance',
+-                label: this.intl.t('menu.maintenance'),
+-                icon: 'cog',
+-                route: 'maintenance',
+-                defaultRoute: 'maintenance.index',
+-                requiresVisibleChildren: true,
+-                keywords: ['work orders', 'equipment', 'parts'],
+-                children: this.maintenanceItems,
+-            }),
+-            this.createBranch({
+-                id: 'connectivity',
+-                label: this.intl.t('menu.connectivity'),
+-                icon: 'satellite-dish',
+-                route: 'connectivity',
+-                defaultRoute: 'connectivity.telematics',
+-                requiresVisibleChildren: true,
+-                keywords: ['telematics', 'fuel integrations', 'devices', 'sensors'],
+-                children: this.connectivityItems,
+-            }),
+-            this.createBranch({
+-                id: 'analytics',
+-                label: this.intl.t('menu.analytics'),
+-                icon: 'chart-line',
+-                route: 'analytics',
+-                defaultRoute: 'analytics.index',
+-                requiresVisibleChildren: true,
+-                keywords: ['reports', 'metrics'],
+-                children: this.analyticsItems,
+-            }),
+-            this.createBranch({
+-                id: 'settings',
+-                label: this.intl.t('menu.settings'),
+-                icon: 'gear',
+-                route: 'settings',
+-                defaultRoute: 'settings.index',
+-                requiresVisibleChildren: true,
+-                keywords: ['configuration', 'navigator', 'map', 'routing', 'notifications'],
+-                children: this.settingsItems,
+-            }),
+-        ];
+-
+-        return [...coreBranches, ...this.registryRootItems, ...this.registryPanelItems].filter((item) => item.children?.length || item.route || item.url || item.onClick);
++        const dashboard = this.analyticsItems.find((item) => item.isNavigationHub && /dashboard/i.test(item.label ?? '') && this.canShow(item));
++        const analytics = this.analyticsItems.filter((item) => item !== dashboard);
++        const resources = this.resourcesItems.filter((item) => this.canShow(item));
++        const people = resources.filter((item) => PEOPLE_ROUTE.test(`${item.route} ${item.label}`));
++        const fleet = resources.filter((item) => FLEET_ROUTE.test(`${item.route} ${item.label}`));
++        const radar = resources.filter((item) => /radar/i.test(`${item.route} ${item.label}`));
++        const fuelAndTolls = resources.filter((item) => /fuel|fastag|toll/i.test(`${item.route} ${item.label}`));
++        const remainingResources = resources.filter((item) => !people.includes(item) && !fleet.includes(item) && !radar.includes(item) && !fuelAndTolls.includes(item));
++        const maintenance = [...this.maintenanceItems.filter((item) => this.canShow(item)), ...remainingResources.filter((item) => /issue/i.test(`${item.route} ${item.label}`))];
++        const otherFleetTools = remainingResources.filter((item) => !maintenance.includes(item));
++        const bookingsAndDispatch = [...radar, ...this.operationsItems, ...fuelAndTolls];
++
++        const extensionPanels = this.registryPanelItems.flatMap((panel) => {
++            if (!this.canShow(panel)) {
++                return [];
++            }
++
++            return this.group(`extension-${panel.id}`, panel.label, panel.children ?? [], panel.icon, {
++                permission: panel.permission,
++                visible: panel.visible,
++                keywords: panel.keywords,
++            });
++        });
++
++        const standaloneModules = this.registryRootItems.flatMap((item) => {
++            if (!this.canShow(item)) {
++                return [];
++            }
++
++            const children = Array.isArray(item.children) ? item.children : [];
++            if (!children.length) {
++                return [item];
++            }
++
++            const label = item.label ?? item.title;
++            const directItem = { ...item };
++            delete directItem.children;
++            const nestedItems = this.flattenItems(children);
++            const canOpenDirectly = Boolean(item.route || item.url || item.view);
++            const groupItems = [...(canOpenDirectly ? [directItem] : []), ...nestedItems];
++            if (!groupItems.length) {
++                return [];
++            }
++
++            return this.group(`module-${item.id ?? item.route ?? label}`, label, groupItems, item.icon, {
++                permission: item.permission,
++                visible: item.visible,
++                keywords: item.keywords,
++            });
++        });
++
++        return this.uniqueItems([
++            ...(dashboard ? [dashboard] : []),
++            ...this.group('bookings', 'Bookings & Dispatch', bookingsAndDispatch, 'diagram-project'),
++            ...this.group('people', 'People', people, 'users'),
++            ...this.group('fleet', 'Fleet', fleet, 'truck'),
++            ...this.group('maintenance', 'Maintenance', maintenance, 'wrench'),
++            ...this.group('tracking', 'Tracking & Devices', this.connectivityItems, 'satellite-dish'),
++            ...this.group('fleet-tools', 'Fleet Tools', otherFleetTools, 'toolbox'),
++            ...this.group('analytics', 'Analytics & Reports', analytics, 'chart-line'),
++            ...extensionPanels,
++            ...standaloneModules,
++            ...this.group('settings', 'Company Settings', this.settingsItems, 'gear'),
++        ]);
++    }
++
++    canShow(item) {
++        return Boolean(item) && item.visible !== false && this.hasAccess(item);
++    }
++
++    hasAccess(item) {
++        try {
++            return [item.visiblePermission, item.permission].every((permission) => !permission || this.abilities.can(permission));
++        } catch (_) {
++            return false;
++        }
++    }
++
++    group(id, label, items = [], icon = null, metadata = {}) {
++        const children = this.flattenItems(items);
++        if (!children.length) {
++            return [];
++        }
++
++        return [{ id: `group-${id}`, label, icon, type: 'group', children, ...metadata }];
++    }
++
++    flattenItems(items = []) {
++        return items
++            .filter((item) => this.canShow(item))
++            .flatMap((item) => {
++                const children = Array.isArray(item.children) ? item.children : [];
++                const visibleItem = { ...item };
++                delete visibleItem.children;
++
++                if (!children.length) {
++                    return [visibleItem];
++                }
++
++                const nestedItems = this.flattenItems(children);
++                const canOpenDirectly = Boolean(item.route || item.url || item.view);
++                const parent = canOpenDirectly ? [visibleItem] : [];
++                const heading = nestedItems.length ? [{ id: `section-${item.id ?? item.route ?? item.label}`, label: item.label ?? item.title, type: 'section' }] : [];
++
++                return [...heading, ...parent, ...nestedItems];
++            });
++    }
++
++    uniqueItems(items = []) {
++        const seen = new Set();
++
++        return items.flatMap((item) => {
++            const children = Array.isArray(item.children) ? this.uniqueItems(item.children) : undefined;
++            const key = item.type === 'section' ? `section:${item.id ?? item.label}` : item.route ? `route:${item.route}` : item.url ? `url:${item.url}` : `id:${item.id ?? item.label}`;
++
++            if (seen.has(key) || (item.type === 'group' && !children?.length)) {
++                return [];
++            }
++
++            seen.add(key);
++            return [{ ...item, ...(children ? { children } : {}) }];
++        });
+     }
+ 
+     get operationsItems() {
+diff --git a/addon/components/maintenance/cost-panel.js b/addon/components/maintenance/cost-panel.js
+--- a/addon/components/maintenance/cost-panel.js
++++ b/addon/components/maintenance/cost-panel.js
+@@ -66,7 +66,7 @@
+     }
+ 
+     get currency() {
+-        return this.args.resource?.currency ?? 'USD';
++        return this.args.resource?.currency ?? 'INR';
+     }
+ 
+     get laborCost() {
+diff --git a/addon/components/map/google-live-map.js b/addon/components/map/google-live-map.js
+--- a/addon/components/map/google-live-map.js
++++ b/addon/components/map/google-live-map.js
+@@ -25,8 +25,8 @@
+ 
+     @action async setupMap(element) {
+         const map = await this.mapManager.initializeMap(element, {
+-            lat: this.args.latitude ?? 1.369,
+-            lng: this.args.longitude ?? 103.886,
++            lat: this.args.latitude ?? 12.9716,
++            lng: this.args.longitude ?? 77.5946,
+             zoom: this.args.zoom ?? 12,
+             disableDefaultUI: true,
+             gestureHandling: 'greedy',
+diff --git a/addon/components/modals/orchestrator-import.js b/addon/components/modals/orchestrator-import.js
+--- a/addon/components/modals/orchestrator-import.js
++++ b/addon/components/modals/orchestrator-import.js
+@@ -82,7 +82,7 @@
+             { key: 'volume_m3', label: 'Volume (m3)', required: false },
+             { key: 'parcels', label: 'Parcels', required: false },
+             { key: 'cod_amount', label: 'COD Amount', required: false },
+-            { key: 'cod_currency', label: 'COD Currency', required: false, hint: 'ISO 4217, e.g. USD' },
++            { key: 'cod_currency', label: 'COD Currency', required: false, hint: 'ISO 4217, e.g. INR' },
+         ],
+     },
+     {
+@@ -130,7 +130,7 @@
+             { key: 'entity_barcode', label: 'Entity Barcode', required: false },
+             { key: 'entity_internal_id', label: 'Entity Internal ID', required: false },
+             { key: 'entity_declared_value', label: 'Declared Value', required: false },
+-            { key: 'entity_currency', label: 'Entity Currency', required: false, hint: 'ISO 4217, e.g. USD' },
++            { key: 'entity_currency', label: 'Entity Currency', required: false, hint: 'ISO 4217, e.g. INR' },
+             { key: 'entity_price', label: 'Entity Price', required: false },
+             { key: 'entity_sale_price', label: 'Entity Sale Price', required: false },
+             { key: 'entity_weight', label: 'Entity Weight', required: false },
+diff --git a/addon/components/orchestrator-workbench.js b/addon/components/orchestrator-workbench.js
+--- a/addon/components/orchestrator-workbench.js
++++ b/addon/components/orchestrator-workbench.js
+@@ -106,7 +106,7 @@
+ 
+     // ── Map ───────────────────────────────────────────────────────────────────
+ 
+-    @tracked mapCenter = { lat: 1.369, lng: 103.8864 };
++    @tracked mapCenter = { lat: 12.9716, lng: 77.5946 };
+     @tracked mapZoom = 11;
+     @tracked leafletMap = null;
+ 
+diff --git a/addon/components/order/form/service-rate.js b/addon/components/order/form/service-rate.js
+--- a/addon/components/order/form/service-rate.js
++++ b/addon/components/order/form/service-rate.js
+@@ -64,7 +64,7 @@
+     }
+ 
+     get overrideCurrency() {
+-        return this.overrideQuote?.currency ?? this.serviceQuoteOverride?.currency ?? 'USD';
++        return this.overrideQuote?.currency ?? this.serviceQuoteOverride?.currency ?? 'INR';
+     }
+ 
+     @task *queryServiceRates(toggled) {
+diff --git a/addon/components/part/form.hbs b/addon/components/part/form.hbs
+--- a/addon/components/part/form.hbs
++++ b/addon/components/part/form.hbs
+@@ -125,13 +125,13 @@
+                 <MoneyInput
+                     class="w-full"
+                     @value={{@resource.unit_cost}}
+-                    @currency={{or @resource.currency "USD"}}
++                    @currency={{or @resource.currency "INR"}}
+                     @onChange={{fn (mut @resource.unit_cost)}}
+                     @disabled={{cannot-write @resource}}
+                 />
+             </InputGroup>
+             <InputGroup @name="MSRP">
+-                <MoneyInput class="w-full" @value={{@resource.msrp}} @currency={{or @resource.currency "USD"}} @onChange={{fn (mut @resource.msrp)}} @disabled={{cannot-write @resource}} />
++                <MoneyInput class="w-full" @value={{@resource.msrp}} @currency={{or @resource.currency "INR"}} @onChange={{fn (mut @resource.msrp)}} @disabled={{cannot-write @resource}} />
+             </InputGroup>
+         </div>
+     </ContentPanel>
+diff --git a/addon/components/trailer/form.js b/addon/components/trailer/form.js
+--- a/addon/components/trailer/form.js
++++ b/addon/components/trailer/form.js
+@@ -110,7 +110,7 @@
+     }
+ 
+     get currency() {
+-        return this.args.resource?.currency || this.currentUser?.company?.currency || this.currentUser?.currency || 'USD';
++        return this.args.resource?.currency || this.currentUser?.company?.currency || this.currentUser?.currency || 'INR';
+     }
+ 
+     @action setType(option) {
+diff --git a/addon/components/widget/fleet-ops-key-metrics.js b/addon/components/widget/fleet-ops-key-metrics.js
+--- a/addon/components/widget/fleet-ops-key-metrics.js
++++ b/addon/components/widget/fleet-ops-key-metrics.js
+@@ -10,7 +10,7 @@
+ const TOP_KEYS = ['earnings', 'orders_completed', 'orders_in_progress', 'drivers_online', 'fuel_costs', 'total_distance_traveled'];
+ 
+ const FORMATTERS = {
+-    money: (v, currency) => formatCurrency(v ?? 0, currency || 'USD'),
++    money: (v, currency) => formatCurrency(v ?? 0, currency || 'INR'),
+     meters: (v) => formatMeters(v ?? 0),
+     count: (v) => v ?? 0,
+ };
+diff --git a/addon/components/widget/kpi-tile.js b/addon/components/widget/kpi-tile.js
+--- a/addon/components/widget/kpi-tile.js
++++ b/addon/components/widget/kpi-tile.js
+@@ -39,7 +39,7 @@
+     }
+ 
+     get currency() {
+-        return this.data?.currency ?? 'USD';
++        return this.data?.currency ?? 'INR';
+     }
+ 
+     get deltaPct() {
+diff --git a/addon/components/widget/live-fleet.js b/addon/components/widget/live-fleet.js
+--- a/addon/components/widget/live-fleet.js
++++ b/addon/components/widget/live-fleet.js
+@@ -11,7 +11,7 @@
+ import { DEFAULT_LEAFLET_TILE_ATTRIBUTION } from '../../utils/leaflet-tile-url';
+ import { FIT_VEHICLES_MAX_ZOOM, positionedBounds } from '../../utils/map-default-view';
+ 
+-const DEFAULT_CENTER = [1.31, 103.85];
++const DEFAULT_CENTER = [12.9716, 77.5946];
+ const DEFAULT_ZOOM = 11;
+ const TILE_ATTRIBUTION = DEFAULT_LEAFLET_TILE_ATTRIBUTION;
+ const RECONCILE_INTERVAL_MS = 5 * 60_000;
+diff --git a/addon/components/widget/revenue-trend.js b/addon/components/widget/revenue-trend.js
+--- a/addon/components/widget/revenue-trend.js
++++ b/addon/components/widget/revenue-trend.js
+@@ -25,11 +25,11 @@
+     }
+ 
+     get currencyCode() {
+-        return this.data?.summary?.currency ?? 'USD';
++        return this.data?.summary?.currency ?? 'INR';
+     }
+ 
+     get currency() {
+-        return getCurrency(this.currencyCode) ?? getCurrency('USD');
++        return getCurrency(this.currencyCode) ?? getCurrency('INR');
+     }
+ 
+     get currencyDivisor() {
+diff --git a/addon/components/work-order/form.hbs b/addon/components/work-order/form.hbs
+--- a/addon/components/work-order/form.hbs
++++ b/addon/components/work-order/form.hbs
+@@ -247,15 +247,15 @@
+                 </InputGroup>
+ 
+                 <InputGroup @name="Labour Cost">
+-                    <MoneyInput @value={{this.completionLaborCost}} @currency={{or @resource.currency "USD"}} @disabled={{false}} @onChange={{this.setCompletionLaborCost}} />
++                    <MoneyInput @value={{this.completionLaborCost}} @currency={{or @resource.currency "INR"}} @disabled={{false}} @onChange={{this.setCompletionLaborCost}} />
+                 </InputGroup>
+ 
+                 <InputGroup @name="Parts Cost">
+-                    <MoneyInput @value={{this.completionPartsCost}} @currency={{or @resource.currency "USD"}} @disabled={{false}} @onChange={{this.setCompletionPartsCost}} />
++                    <MoneyInput @value={{this.completionPartsCost}} @currency={{or @resource.currency "INR"}} @disabled={{false}} @onChange={{this.setCompletionPartsCost}} />
+                 </InputGroup>
+ 
+                 <InputGroup @name="Tax">
+-                    <MoneyInput @value={{this.completionTax}} @currency={{or @resource.currency "USD"}} @disabled={{false}} @onChange={{this.setCompletionTax}} />
++                    <MoneyInput @value={{this.completionTax}} @currency={{or @resource.currency "INR"}} @disabled={{false}} @onChange={{this.setCompletionTax}} />
+                 </InputGroup>
+ 
+                 <InputGroup @name="Completion Notes" @wrapperClass="col-span-2">
+diff --git a/addon/services/equipment-actions.js b/addon/services/equipment-actions.js
+--- a/addon/services/equipment-actions.js
++++ b/addon/services/equipment-actions.js
+@@ -5,7 +5,7 @@
+     @service('universe/menu-service') menuService;
+ 
+     get defaultCurrency() {
+-        return this.currentUser?.company?.currency || this.currentUser.currency || 'USD';
++        return this.currentUser?.company?.currency || this.currentUser.currency || 'INR';
+     }
+ 
+     constructor() {
+diff --git a/addon/services/location.js b/addon/services/location.js
+--- a/addon/services/location.js
++++ b/addon/services/location.js
+@@ -19,14 +19,14 @@
+      * @type {number}
+      * @static
+      */
+-    static DEFAULT_LATITUDE = 1.369;
++    static DEFAULT_LATITUDE = 12.9716;
+ 
+     /**
+      * Default longitude used when location data is unavailable.
+      * @type {number}
+      * @static
+      */
+-    static DEFAULT_LONGITUDE = 103.8864;
++    static DEFAULT_LONGITUDE = 77.5946;
+ 
+     /**
+      * Service for accessing the current user's data.
+diff --git a/addon/services/maintenance-actions.js b/addon/services/maintenance-actions.js
+--- a/addon/services/maintenance-actions.js
++++ b/addon/services/maintenance-actions.js
+@@ -5,7 +5,7 @@
+     @service('universe/menu-service') menuService;
+ 
+     get defaultCurrency() {
+-        return this.currentUser?.company?.currency || this.currentUser.currency || 'USD';
++        return this.currentUser?.company?.currency || this.currentUser.currency || 'INR';
+     }
+ 
+     constructor() {
+diff --git a/addon/services/map-adapter/google.js b/addon/services/map-adapter/google.js
+--- a/addon/services/map-adapter/google.js
++++ b/addon/services/map-adapter/google.js
+@@ -184,7 +184,7 @@
+         this._supportsAdvancedMarkers = Boolean(mapId && mapId !== 'FLEETOPS_MAP');
+ 
+         this._map = new Map(element, {
+-            center: { lat: options.lat ?? 1.3521, lng: options.lng ?? 103.8198 },
++            center: { lat: options.lat ?? 12.9716, lng: options.lng ?? 77.5946 },
+             zoom: options.zoom ?? 12,
+             mapTypeId: options.mapTypeId ?? googleMaps.maps.MapTypeId.ROADMAP,
+             disableDefaultUI: options.disableDefaultUI ?? true,
+diff --git a/addon/services/map-adapter/leaflet.js b/addon/services/map-adapter/leaflet.js
+--- a/addon/services/map-adapter/leaflet.js
++++ b/addon/services/map-adapter/leaflet.js
+@@ -75,7 +75,7 @@
+         ensureLeafletConstructorNamespace();
+ 
+         const mapOptions = {
+-            center: [options.lat ?? 1.3521, options.lng ?? 103.8198],
++            center: [options.lat ?? 12.9716, options.lng ?? 77.5946],
+             zoom: options.zoom ?? 12,
+             zoomControl: options.zoomControl ?? false,
+             contextmenu: options.contextmenu ?? false,
+diff --git a/addon/services/part-actions.js b/addon/services/part-actions.js
+--- a/addon/services/part-actions.js
++++ b/addon/services/part-actions.js
+@@ -5,7 +5,7 @@
+     @service('universe/menu-service') menuService;
+ 
+     get defaultCurrency() {
+-        return this.currentUser?.company?.currency || this.currentUser.currency || 'USD';
++        return this.currentUser?.company?.currency || this.currentUser.currency || 'INR';
+     }
+ 
+     constructor() {
+diff --git a/addon/services/service-rate-actions.js b/addon/services/service-rate-actions.js
+--- a/addon/services/service-rate-actions.js
++++ b/addon/services/service-rate-actions.js
+@@ -7,7 +7,7 @@
+     modelNamePath = 'service_name';
+ 
+     get defaultCurrency() {
+-        return this.currentUser?.company?.currency || this.currentUser.currency || 'USD';
++        return this.currentUser?.company?.currency || this.currentUser.currency || 'INR';
+     }
+ 
+     constructor() {
+diff --git a/addon/services/work-order-actions.js b/addon/services/work-order-actions.js
+--- a/addon/services/work-order-actions.js
++++ b/addon/services/work-order-actions.js
+@@ -98,7 +98,7 @@
+                 parts_cost: partsCostCents,
+                 tax: taxCents,
+                 total_cost: totalCostCents,
+-                currency: workOrder.currency ?? 'USD',
++                currency: workOrder.currency ?? 'INR',
+                 notes: completionData.notes ?? null,
+             },
+         };
+diff --git a/addon/templates/application.hbs b/addon/templates/application.hbs
+--- a/addon/templates/application.hbs
++++ b/addon/templates/application.hbs
+@@ -1,7 +1,3 @@
+-<Layout::YieldSidebar>
+-    <Layout::FleetOpsSidebar @controller={{this}} @onClickCreateOrder={{transition-to "operations.orders.index.new"}} />
+-</Layout::YieldSidebar>
+-
+ <Layout::Section::Container>
+     {{outlet}}
+     <GlobalSearch />
+diff --git a/addon/templates/operations/routes/index.hbs b/addon/templates/operations/routes/index.hbs
+--- a/addon/templates/operations/routes/index.hbs
++++ b/addon/templates/operations/routes/index.hbs
+@@ -1,8 +1,8 @@
+ <LiveMap
+     id="leafletMap"
+     class="next-leaflet-container-map"
+-    @lat={{1.3521}}
+-    @lng={{103.8198}}
++    @lat={{12.9716}}
++    @lng={{77.5946}}
+     @zoom={{12}}
+     @zoomControl={{false}}
+     @drawerTab={{false}}

@@ -1,0 +1,47 @@
+{{#if this.docsPanel.isOpen}}
+    <dialog
+        class="td-help-panel"
+        aria-labelledby="td-help-panel-title"
+        {{did-insert this.show}}
+        {{on "close" this.docsPanel.close}}
+    >
+        <header class="td-help-header">
+            <h2 id="td-help-panel-title">{{this.docsPanel.title}}</h2>
+            <form method="dialog">
+                <button class="td-help-close" type="submit" aria-label="Close help">
+                    <FaIcon @icon="xmark" />
+                </button>
+            </form>
+        </header>
+        <div class="td-help-content">
+            {{#if (eq this.docsPanel.topic "reports")}}
+                <p>Use Reports to review orders, fleet activity or maintenance records and save views you can run again.</p>
+
+                <h3>Build a report</h3>
+                <ol>
+                    <li>Choose <strong>New report</strong> and give the report a title.</li>
+                    <li>In <strong>Configuration</strong>, choose a <strong>Data Source</strong>, such as Orders or Vehicles. Under <strong>Select fields</strong>, add the columns you need.</li>
+                    <li>Use <strong>Conditions</strong> to narrow the results, <strong>Sort By</strong> to set the order, and <strong>Limit Results</strong> to cap the number of rows.</li>
+                    <li>Select <strong>Execute</strong> and check the rows in <strong>Preview</strong>. When the result is right, select <strong>Create Report</strong>.</li>
+                </ol>
+
+                <h3>Review or share results</h3>
+                <p>Open a saved report from the list to run it again. In Preview, use <strong>Export</strong> to download the results when that action is available.</p>
+
+                <h3>If no rows appear</h3>
+                <p>Check the source and remove a condition to see whether a filter is too narrow. If the data is missing, confirm that the records exist in your current company.</p>
+            {{else}}
+                <p>Find guides for working in your Transport Diary workspace.</p>
+
+                <button class="td-help-guide" type="button" {{on "click" this.docsPanel.openReports}}>
+                    <FaIcon @icon="chart-line" />
+                    <span><strong>Reports</strong><small>Build, preview, and save reports.</small></span>
+                    <FaIcon @icon="chevron-right" />
+                </button>
+
+                <h3>Need access to a module?</h3>
+                <p>Ask your company administrator to check your workspace and role permissions.</p>
+            {{/if}}
+        </div>
+    </dialog>
+{{/if}}

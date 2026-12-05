@@ -1,13 +1,637 @@
+diff --git a/addon/components/currency-select.js b/addon/components/currency-select.js
+--- a/addon/components/currency-select.js
++++ b/addon/components/currency-select.js
+@@ -6,7 +6,7 @@
+ 
+ export default class CurrencySelectComponent extends Component {
+     @service currentUser;
+-    @tracked currencies = getCurrency();
++    @tracked currencies = [getCurrency('INR')];
+     @tracked currency;
+     @tracked currencyData;
+ 
+@@ -15,7 +15,7 @@
+ 
+         let whois = this.currentUser.getOption('whois');
+ 
+-        this.currency = this.args.currency ?? this.args.value ?? whois?.currency?.code ?? 'USD';
++        this.currency = this.args.currency ?? this.args.value ?? whois?.currency?.code ?? 'INR';
+         this.currencyData = this.args.currencyData ?? getCurrency(this.currency);
+     }
+ 
+diff --git a/addon/components/custom-field/input.hbs b/addon/components/custom-field/input.hbs
+--- a/addon/components/custom-field/input.hbs
++++ b/addon/components/custom-field/input.hbs
+@@ -27,7 +27,7 @@
+             </InputGroup>
+         {{else if (eq this.customFieldComponent "money-input")}}
+             <InputGroup @name={{this.customField.label}} @required={{this.customField.required}} @helpText={{this.customField.help_text}}>
+-                <MoneyInput class="w-full" @wrapperClass="x-fleetops-input-height shadow-md" @value={{this.value}} @canSelectCurrency={{@canSelectCurrency}} @currency={{or @currency "USD"}} @onChange={{this.onChangeHandler}} />
++                <MoneyInput class="w-full" @wrapperClass="x-fleetops-input-height shadow-md" @value={{this.value}} @canSelectCurrency={{@canSelectCurrency}} @currency={{or @currency "INR"}} @onChange={{this.onChangeHandler}} />
+             </InputGroup>
+         {{else if (eq this.customFieldComponent "date-time-input")}}
+             <InputGroup @name={{this.customField.label}} @required={{this.customField.required}} @helpText={{this.customField.help_text}}>
+diff --git a/addon/components/dashboard.hbs b/addon/components/dashboard.hbs
+--- a/addon/components/dashboard.hbs
++++ b/addon/components/dashboard.hbs
+@@ -12,7 +12,6 @@
+             @iconClass="mr-0i"
+             @size="xs"
+             @iconPrefix="fas"
+-            @triggerClass="hidden md:flex"
+             as |dd|
+         >
+             <div class="next-dd-menu mt-1 mx-0" aria-labelledby="user-menu">
+@@ -37,7 +36,7 @@
+         </DropdownButton>
+ 
+         <div class="relative">
+-            <DropdownButton @icon="ellipsis-h" @size="xs" @iconPrefix="fas" @triggerClass="hidden md:flex" as |dd|>
++            <DropdownButton @icon="ellipsis-h" @size="xs" @iconPrefix="fas" aria-label="Dashboard options" as |dd|>
+                 <div class="next-dd-menu mt-1 mx-0" aria-labelledby="user-menu">
+                     <div class="px-1">
+                         <a href="javascript:;" class="next-dd-item" {{on "click" (dropdown-fn dd this.createDashboard)}}>
+diff --git a/addon/components/dashboard/create.js b/addon/components/dashboard/create.js
+--- a/addon/components/dashboard/create.js
++++ b/addon/components/dashboard/create.js
+@@ -134,6 +134,8 @@
+             float: true,
+             animate: true,
+             acceptWidgets: true,
++            // Keep the system dashboard in four columns when the tiles still fit.
++            ...(this.args.isSystemDashboard ? { oneColumnSize: 640 } : {}),
+             alwaysShowResizeHandle: this.args.isEdit,
+             disableDrag: !this.args.isEdit,
+             disableResize: !this.args.isEdit,
+diff --git a/addon/components/layout/header.hbs b/addon/components/layout/header.hbs
+--- a/addon/components/layout/header.hbs
++++ b/addon/components/layout/header.hbs
+@@ -26,13 +26,12 @@
+     </div>
+     <div class="next-view-header-right">
+         <Layout::Header::LoadingIndicator />
+-        <div id="view-header-actions"></div>
++        <div id="view-header-actions">{{yield to="actions"}}</div>
+         <div class="flex items-center justify-between">
+             <div id="view-header-tray-items" class="flex-1 flex items-center pr-1 gap-1">
+                 <RegistryYield @registry="header-tray-items" as |RegistryComponent|>
+                     <RegistryComponent @header={{this}} />
+                 </RegistryYield>
+-                <LocaleSelectorTray />
+                 <NotificationTray @registerAPI={{@registerNotificationTrayApi}} @onClickNotification={{@onClickNotification}} />
+                 <ChatTray />
+             </div>
+diff --git a/addon/components/layout/sidebar/navigator.hbs b/addon/components/layout/sidebar/navigator.hbs
+--- a/addon/components/layout/sidebar/navigator.hbs
++++ b/addon/components/layout/sidebar/navigator.hbs
+@@ -6,149 +6,274 @@
+             {{/if}}
+             <span>{{this.primaryAction.label}}</span>
+         </button>
+-    {{/if}}
+-
+-    <div class="next-sidebar-navigator-search-wrap" {{did-insert this.registerSearchWrap}}>
+-        <div class="next-sidebar-navigator-search {{if this.searchVisualHidden 'is-morphing'}}">
+-            <FaIcon @icon="magnifying-glass" @size="xs" />
+-            <input
+-                type="search"
+-                value={{this.query}}
+-                placeholder={{or @searchPlaceholder "Search or jump to..."}}
+-                aria-label={{or @searchLabel "Search navigation"}}
+-                {{did-insert this.registerSearchInput}}
+-                {{on "focus" this.openSearch}}
+-                {{on "input" this.updateQuery}}
+-            />
+-            {{#if this.hasQuery}}
+-                <button type="button" class="next-sidebar-navigator-search-clear" aria-label="Clear search" {{on "click" this.clearQuery}}>
+-                    <FaIcon @icon="times" @size="xs" />
+-                </button>
+-            {{else if this.searchShortcutEnabled}}
+-                <span class="next-sidebar-navigator-kbd">{{this.shortcutLabel}}</span>
++    {{/if}}    {{#unless @inlineGroups}}
++        <div class="next-sidebar-navigator-search-wrap" {{did-insert this.registerSearchWrap}}>
++            <div class="next-sidebar-navigator-search {{if this.searchVisualHidden 'is-morphing'}}">
++                <FaIcon @icon="magnifying-glass" @size="xs" />
++                <input
++                    type="search"
++                    value={{this.query}}
++                    placeholder={{or @searchPlaceholder "Search or jump to..."}}
++                    aria-label={{or @searchLabel "Search navigation"}}
++                    {{did-insert this.registerSearchInput}}
++                    {{on "focus" this.openSearch}}
++                    {{on "input" this.updateQuery}}
++                />
++                {{#if this.hasQuery}}
++                    <button type="button" class="next-sidebar-navigator-search-clear" aria-label="Clear search" {{on "click" this.clearQuery}}>
++                        <FaIcon @icon="times" @size="xs" />
++                    </button>
++                {{else if this.searchShortcutEnabled}}
++                    <span class="next-sidebar-navigator-kbd">{{this.shortcutLabel}}</span>
++                {{/if}}
++            </div>
++
++            {{#if (and this.hasSearchPopover this.popoverTarget)}}
++                {{#in-element this.popoverTarget insertBefore=null}}
++                    <button type="button" class={{this.searchOverlayClass}} aria-label="Close search" {{on "click" this.closeSearch}}></button>
++
++                    <div class={{this.searchPopoverClass}} role="dialog" aria-label="Navigation search results" style={{this.popoverStyle}} {{on "keydown" this.handleSearchPanelKeydown}}>
++                        <div class="next-sidebar-navigator-search-popover-input">
++                            <FaIcon @icon="magnifying-glass" @size="sm" />
++                            <input
++                                type="search"
++                                value={{this.query}}
++                                placeholder={{or @searchPlaceholder "Search or jump to..."}}
++                                aria-label={{or @searchLabel "Search navigation"}}
++                                {{did-insert this.registerPortalSearchInput}}
++                                {{on "input" this.updateQuery}}
++                            />
++                            {{#if this.hasQuery}}
++                                <button type="button" class="next-sidebar-navigator-search-clear" aria-label="Clear search" {{on "click" this.clearQuery}}>
++                                    <FaIcon @icon="times" @size="xs" />
++                                </button>
++                            {{else}}
++                                <span class="next-sidebar-navigator-kbd">Esc</span>
++                            {{/if}}
++                            <button type="button" class="next-sidebar-navigator-search-close" aria-label="Close search" {{on "click" this.closeSearch}}>
++                                <FaIcon @icon="times" @size="xs" />
++                            </button>
++                        </div>
++
++                        {{#if this.isSearching}}
++                            <div class="next-sidebar-navigator-search-status">
++                                <FaIcon @icon="spinner" @spin={{true}} />
++                                <span>Searching...</span>
++                            </div>
++                        {{else if this.emptySearch}}
++                            <div class="next-sidebar-navigator-search-status">
++                                <FaIcon @icon="magnifying-glass" />
++                                <span>No navigation results found.</span>
++                            </div>
++                        {{else if this.hasQuery}}
++                            <div class="next-sidebar-navigator-search-results" {{did-insert this.registerSearchResults}}>
++                                {{#each this.limitedSearchResults as |result index|}}
++                                    <button
++                                        type="button"
++                                        class="next-sidebar-navigator-search-result {{if (eq index this.activeSearchIndex) 'is-active'}}"
++                                        data-search-result-index={{index}}
++                                        {{on "mouseenter" (fn this.setActiveSearchIndex index)}}
++                                        {{on "click" (fn this.openSearchResult result)}}
++                                    >
++                                        <span class="next-sidebar-navigator-search-result-icon">
++                                            {{#if result.icon}}
++                                                <FaIcon @icon={{result.icon}} @prefix={{result.iconPrefix}} />
++                                            {{/if}}
++                                        </span>
++                                        <span class="next-sidebar-navigator-search-result-content">
++                                            <span class="next-sidebar-navigator-search-result-label">{{result.label}}</span>
++                                            <span class="next-sidebar-navigator-search-result-description">
++                                                {{#if result.description}}
++                                                    {{result.description}}
++                                                {{else if result.breadcrumb}}
++                                                    {{result.breadcrumb}}
++                                                {{else}}
++                                                    {{result.type}}
++                                                {{/if}}
++                                            </span>
++                                            <span class="next-sidebar-navigator-search-result-meta">
++                                                {{#if result.type}}
++                                                    <span>{{result.type}}</span>
++                                                {{/if}}
++                                                {{#if result.breadcrumb}}
++                                                    <span>{{result.breadcrumb}}</span>
++                                                {{/if}}
++                                            </span>
++                                        </span>
++                                    </button>
++                                {{/each}}
++                            </div>
++                        {{else}}
++                            <div class="next-sidebar-navigator-search-status">
++                                <FaIcon @icon="keyboard" />
++                                <span>Start typing to search</span>
++                            </div>
++                        {{/if}}
++                    </div>
++                {{/in-element}}
+             {{/if}}
+         </div>
+-
+-        {{#if (and this.hasSearchPopover this.popoverTarget)}}
+-            {{#in-element this.popoverTarget insertBefore=null}}
+-                <button type="button" class={{this.searchOverlayClass}} aria-label="Close search" {{on "click" this.closeSearch}}></button>
+-
+-                <div
+-                    class={{this.searchPopoverClass}}
+-                    role="dialog"
+-                    aria-label="Navigation search results"
+-                    style={{this.popoverStyle}}
+-                    {{on "keydown" this.handleSearchPanelKeydown}}
+-                >
+-                    <div class="next-sidebar-navigator-search-popover-input">
+-                        <FaIcon @icon="magnifying-glass" @size="sm" />
+-                        <input
+-                            type="search"
+-                            value={{this.query}}
+-                            placeholder={{or @searchPlaceholder "Search or jump to..."}}
+-                            aria-label={{or @searchLabel "Search navigation"}}
+-                            {{did-insert this.registerPortalSearchInput}}
+-                            {{on "input" this.updateQuery}}
+-                        />
+-                        {{#if this.hasQuery}}
+-                            <button type="button" class="next-sidebar-navigator-search-clear" aria-label="Clear search" {{on "click" this.clearQuery}}>
+-                                <FaIcon @icon="times" @size="xs" />
+-                            </button>
+-                        {{else}}
+-                            <span class="next-sidebar-navigator-kbd">Esc</span>
++    {{/unless}}
++
++    {{#if @inlineGroups}}
++        <nav class="td-grouped-sidebar-navigation" aria-label={{or @aria-label "Workspace navigation"}}>
++            {{#each this.items as |item|}}
++                {{#if (eq item.type "section")}}
++                    <div class="td-sidebar-section-title" role="heading" aria-level="2">{{item.label}}</div>
++                {{else if item.children.length}}
++                    <div class="td-sidebar-group">
++                        <div class="td-sidebar-group-heading {{if (this.isParentActive item) 'is-parent-active'}}" role="heading" aria-level="3">
++                            <span class="next-sidebar-navigator-item-icon">
++                                {{#if item.icon}}
++                                    <FaIcon @icon={{item.icon}} @prefix={{item.iconPrefix}} @size="sm" />
++                                {{/if}}
++                            </span>
++                            <span class="td-sidebar-group-label">{{or item.label item.title}}</span>
++                        </div>
++                        <div class="td-sidebar-group-items">
++                            {{#each item.children as |child|}}
++                                {{#if (eq child.type "section")}}
++                                    <div class="td-sidebar-section-title td-sidebar-child-section" role="heading" aria-level="3">{{child.label}}</div>
++                                {{else}}
++                                    {{! template-lint-disable no-nested-interactive }}
++                                    <button
++                                        type="button"
++                                        class="next-sidebar-navigator-item td-sidebar-direct-item td-sidebar-child-item {{if (this.isActive child) 'is-active'}}"
++                                        aria-current={{if (this.isActive child) "page"}}
++                                        title={{this.tooltipFor child}}
++                                        {{on "click" (fn this.openItem child)}}
++                                    >
++                                        <span class="next-sidebar-navigator-item-icon">
++                                            {{#if child.icon}}
++                                                <FaIcon @icon={{child.icon}} @prefix={{child.iconPrefix}} @size="sm" />
++                                            {{/if}}
++                                        </span>
++                                        <span class="next-sidebar-navigator-item-content">
++                                            <span class="next-sidebar-navigator-item-label">{{or child.label child.title}}</span>
++                                        </span>
++                                        {{#if child.badge}}
++                                            <span class="next-sidebar-navigator-item-badge">{{child.badge}}</span>
++                                        {{/if}}
++                                    </button>
++                                    {{! template-lint-enable no-nested-interactive }}
++                                {{/if}}
++                            {{/each}}
++                        </div>
++                    </div>
++                {{else}}
++                    <button
++                        type="button"
++                        class="next-sidebar-navigator-item td-sidebar-direct-item {{if (this.isActive item) 'is-active'}}"
++                        aria-current={{if (this.isActive item) "page"}}
++                        title={{this.tooltipFor item}}
++                        {{on "click" (fn this.openItem item)}}
++                    >
++                        <span class="next-sidebar-navigator-item-icon">
++                            {{#if item.icon}}
++                                <FaIcon @icon={{item.icon}} @prefix={{item.iconPrefix}} @size="sm" />
++                            {{/if}}
++                        </span>
++                        <span class="next-sidebar-navigator-item-content">
++                            <span class="next-sidebar-navigator-item-label">{{or item.label item.title}}</span>
++                        </span>
++                        {{#if item.badge}}
++                            <span class="next-sidebar-navigator-item-badge">{{item.badge}}</span>
+                         {{/if}}
+-                        <button type="button" class="next-sidebar-navigator-search-close" aria-label="Close search" {{on "click" this.closeSearch}}>
+-                            <FaIcon @icon="times" @size="xs" />
+-                        </button>
+-                    </div>
+-
+-                    {{#if this.isSearching}}
+-                        <div class="next-sidebar-navigator-search-status">
+-                            <FaIcon @icon="spinner" @spin={{true}} />
+-                            <span>Searching...</span>
+-                        </div>
+-                    {{else if this.emptySearch}}
+-                        <div class="next-sidebar-navigator-search-status">
+-                            <FaIcon @icon="magnifying-glass" />
+-                            <span>No navigation results found.</span>
+-                        </div>
+-                    {{else if this.hasQuery}}
+-                        <div class="next-sidebar-navigator-search-results" {{did-insert this.registerSearchResults}}>
+-                            {{#each this.limitedSearchResults as |result index|}}
++                    </button>
++                {{/if}}
++            {{/each}}
++        </nav>
++    {{else}}
++        <div
++            class="next-sidebar-navigator-viewport {{if this.isNested 'is-nested'}} {{if this.outgoingView 'is-transitioning'}} is-{{this.transitionDirection}}"
++            {{did-insert this.registerViewport}}
++        >
++            {{! An "if" block does not yield block params — only "let" does — so the outgoing
++            menu must be bound with "let" and then tested for presence. }}
++            {{#let this.outgoingView as |outgoing|}}
++                {{#if outgoing}}
++                    <div class="next-sidebar-navigator-view next-sidebar-navigator-view-out">
++                        {{#if outgoing.parent}}
++                            <div class="next-sidebar-navigator-nested-header">
++                                <span class="next-sidebar-navigator-back-icon">
++                                    <FaIcon @icon="chevron-left" @size="xs" />
++                                </span>
++                                <span>{{or outgoing.parent.label outgoing.parent.title}}</span>
++                            </div>
++                        {{/if}}
++
++                        {{#each outgoing.items as |item|}}
++                            {{#if (eq item.type "section")}}
++                                <div class="td-sidebar-section-title" role="heading" aria-level="2">{{item.label}}</div>
++                            {{else}}
+                                 <button
+                                     type="button"
+-                                    class="next-sidebar-navigator-search-result {{if (eq index this.activeSearchIndex) 'is-active'}}"
+-                                    data-search-result-index={{index}}
+-                                    {{on "mouseenter" (fn this.setActiveSearchIndex index)}}
+-                                    {{on "click" (fn this.openSearchResult result)}}
++                                    class="next-sidebar-navigator-item
++                                        {{if (this.isActive item) 'is-active'}}
++                                        {{if (this.isParentActive item) 'is-parent-active'}}
++                                        {{if (this.itemDescriptionVisible item) 'has-description'}}
++                                        {{if item.locked 'is-locked'}}"
++                                    aria-current={{if (this.isActive item) "page"}}
++                                    aria-disabled={{if item.locked "true"}}
++                                    disabled={{item.locked}}
++                                    title={{if item.locked "This module is not available to your role" (this.tooltipFor item)}}
+                                 >
+-                                    <span class="next-sidebar-navigator-search-result-icon">
+-                                        {{#if result.icon}}
+-                                            <FaIcon @icon={{result.icon}} @prefix={{result.iconPrefix}} />
++                                    <span class="next-sidebar-navigator-item-icon">
++                                        {{#if item.icon}}
++                                            <FaIcon @icon={{item.icon}} @prefix={{item.iconPrefix}} @size="sm" />
+                                         {{/if}}
+                                     </span>
+-                                    <span class="next-sidebar-navigator-search-result-content">
+-                                        <span class="next-sidebar-navigator-search-result-label">{{result.label}}</span>
+-                                        <span class="next-sidebar-navigator-search-result-description">
+-                                            {{#if result.description}}
+-                                                {{result.description}}
+-                                            {{else if result.breadcrumb}}
+-                                                {{result.breadcrumb}}
+-                                            {{else}}
+-                                                {{result.type}}
+-                                            {{/if}}
+-                                        </span>
+-                                        <span class="next-sidebar-navigator-search-result-meta">
+-                                            {{#if result.type}}
+-                                                <span>{{result.type}}</span>
+-                                            {{/if}}
+-                                            {{#if result.breadcrumb}}
+-                                                <span>{{result.breadcrumb}}</span>
+-                                            {{/if}}
+-                                        </span>
++                                    <span class="next-sidebar-navigator-item-content">
++                                        <span class="next-sidebar-navigator-item-label">{{or item.label item.title}}</span>
++                                        {{#if (this.itemDescriptionVisible item)}}
++                                            <span class="next-sidebar-navigator-item-description">{{item.description}}</span>
++                                        {{/if}}
+                                     </span>
++                                    {{#if item.badge}}
++                                        <span class="next-sidebar-navigator-item-badge">{{item.badge}}</span>
++                                    {{/if}}
++                                    {{#if item.locked}}
++                                        <span class="next-sidebar-navigator-item-lock" aria-hidden="true">
++                                            <FaIcon @icon="lock" @size="xs" />
++                                        </span>
++                                    {{/if}}
+                                 </button>
+-                            {{/each}}
+-                        </div>
++                            {{/if}}
++                        {{/each}}
++                    </div>
++                {{/if}}
++            {{/let}}
++
++            <div class="next-sidebar-navigator-view next-sidebar-navigator-view-in">
++                {{#if this.isNested}}
++                    <button type="button" class="next-sidebar-navigator-back" {{on "click" this.back}}>
++                        <span class="next-sidebar-navigator-back-icon">
++                            <FaIcon @icon="chevron-left" @size="xs" />
++                        </span>
++                        <span>{{this.title}}</span>
++                    </button>
++                {{/if}}
++
++                {{#each this.currentItems as |item|}}
++                    {{#if (eq item.type "section")}}
++                        <div class="td-sidebar-section-title" role="heading" aria-level="2">{{item.label}}</div>
+                     {{else}}
+-                        <div class="next-sidebar-navigator-search-status">
+-                            <FaIcon @icon="keyboard" />
+-                            <span>Start typing to search</span>
+-                        </div>
+-                    {{/if}}
+-                </div>
+-            {{/in-element}}
+-        {{/if}}
+-    </div>
+-
+-    <div
+-        class="next-sidebar-navigator-viewport {{if this.isNested 'is-nested'}} {{if this.outgoingView 'is-transitioning'}} is-{{this.transitionDirection}}"
+-        {{did-insert this.registerViewport}}
+-    >
+-        {{!-- An "if" block does not yield block params — only "let" does — so the outgoing
+-            menu must be bound with "let" and then tested for presence. --}}
+-        {{#let this.outgoingView as |outgoing|}}
+-            {{#if outgoing}}
+-                <div class="next-sidebar-navigator-view next-sidebar-navigator-view-out">
+-                    {{#if outgoing.parent}}
+-                        <div class="next-sidebar-navigator-nested-header">
+-                            <span class="next-sidebar-navigator-back-icon">
+-                                <FaIcon @icon="chevron-left" @size="xs" />
+-                            </span>
+-                            <span>{{or outgoing.parent.label outgoing.parent.title}}</span>
+-                        </div>
+-                    {{/if}}
+-
+-                    {{#each outgoing.items as |item|}}
+                         <button
+                             type="button"
+-                            class="next-sidebar-navigator-item {{if (this.isActive item) 'is-active'}} {{if (this.isParentActive item) 'is-parent-active'}} {{if (this.itemDescriptionVisible item) 'has-description'}}"
++                            class="next-sidebar-navigator-item
++                                {{if (this.isActive item) 'is-active'}}
++                                {{if (this.isParentActive item) 'is-parent-active'}}
++                                {{if (this.itemDescriptionVisible item) 'has-description'}}
++                                {{if item.locked 'is-locked'}}"
+                             aria-current={{if (this.isActive item) "page"}}
+-                            title={{this.tooltipFor item}}
++                            aria-disabled={{if item.locked "true"}}
++                            disabled={{item.locked}}
++                            title={{if item.locked "This module is not available to your role" (this.tooltipFor item)}}
++                            {{on "click" (fn this.openItem item)}}
+                         >
+                             <span class="next-sidebar-navigator-item-icon">
+                                 {{#if item.icon}}
+-                                    <FaIcon @icon={{item.icon}} @prefix={{item.iconPrefix}} @size="xs" />
++                                    <FaIcon @icon={{item.icon}} @prefix={{item.iconPrefix}} @size="sm" />
+                                 {{/if}}
+                             </span>
+                             <span class="next-sidebar-navigator-item-content">
+@@ -160,58 +285,17 @@
+                             {{#if item.badge}}
+                                 <span class="next-sidebar-navigator-item-badge">{{item.badge}}</span>
+                             {{/if}}
+-                            {{#if item.children.length}}
+-                                <span class="next-sidebar-navigator-item-caret">
+-                                    <FaIcon @icon="chevron-right" @size="xs" />
++                            {{#if item.locked}}
++                                <span class="next-sidebar-navigator-item-lock" aria-hidden="true">
++                                    <FaIcon @icon="lock" @size="xs" />
+                                 </span>
+                             {{/if}}
+                         </button>
+-                    {{/each}}
+-                </div>
+-            {{/if}}
+-        {{/let}}
+-
+-        <div class="next-sidebar-navigator-view next-sidebar-navigator-view-in">
+-            {{#if this.isNested}}
+-                <button type="button" class="next-sidebar-navigator-back" {{on "click" this.back}}>
+-                    <span class="next-sidebar-navigator-back-icon">
+-                        <FaIcon @icon="chevron-left" @size="xs" />
+-                    </span>
+-                    <span>{{this.title}}</span>
+-                </button>
+-            {{/if}}
+-
+-            {{#each this.currentItems as |item|}}
+-                <button
+-                    type="button"
+-                    class="next-sidebar-navigator-item {{if (this.isActive item) 'is-active'}} {{if (this.isParentActive item) 'is-parent-active'}} {{if (this.itemDescriptionVisible item) 'has-description'}}"
+-                    aria-current={{if (this.isActive item) "page"}}
+-                    title={{this.tooltipFor item}}
+-                    {{on "click" (fn this.openItem item)}}
+-                >
+-                    <span class="next-sidebar-navigator-item-icon">
+-                        {{#if item.icon}}
+-                            <FaIcon @icon={{item.icon}} @prefix={{item.iconPrefix}} @size="xs" />
+-                        {{/if}}
+-                    </span>
+-                    <span class="next-sidebar-navigator-item-content">
+-                        <span class="next-sidebar-navigator-item-label">{{or item.label item.title}}</span>
+-                        {{#if (this.itemDescriptionVisible item)}}
+-                            <span class="next-sidebar-navigator-item-description">{{item.description}}</span>
+-                        {{/if}}
+-                    </span>
+-                    {{#if item.badge}}
+-                        <span class="next-sidebar-navigator-item-badge">{{item.badge}}</span>
+                     {{/if}}
+-                    {{#if item.children.length}}
+-                        <span class="next-sidebar-navigator-item-caret">
+-                            <FaIcon @icon="chevron-right" @size="xs" />
+-                        </span>
+-                    {{/if}}
+-                </button>
+-            {{/each}}
++                {{/each}}
++            </div>
+         </div>
+-    </div>
++    {{/if}}
+ 
+     {{yield this.footerState to="footer"}}
+-</div>
++</div>
+\ No newline at end of file
+diff --git a/addon/components/logo-icon.hbs b/addon/components/logo-icon.hbs
+--- a/addon/components/logo-icon.hbs
++++ b/addon/components/logo-icon.hbs
+@@ -1,3 +1,3 @@
+ {{#if this.ready}}
+-    <Image src={{this.brand.icon_url}} @fallbackSrc="/images/icon.png" height={{this.px}} width={{this.px}} class="w-{{this.size}} h-{{this.size}}" alt="Fleetbase" ...attributes />
++    <Image src={{this.brand.icon_url}} @fallbackSrc="/images/transport-diary-mark.svg" height={{this.px}} width={{this.px}} class="w-{{this.size}} h-{{this.size}}" alt="Transport Diary" ...attributes />
+ {{/if}}
+\ No newline at end of file
+diff --git a/addon/components/money-input.js b/addon/components/money-input.js
+--- a/addon/components/money-input.js
++++ b/addon/components/money-input.js
+@@ -20,7 +20,7 @@
+ 
+         let whois = this.currentUser.getOption('whois');
+ 
+-        this.currency = this.args.currency ?? whois?.currency?.code ?? 'USD';
++        this.currency = this.args.currency ?? whois?.currency?.code ?? 'INR';
+         this.currencyData = getCurrency(this.currency);
+     }
+ 
+diff --git a/addon/styles/components/dashboard.css b/addon/styles/components/dashboard.css
+--- a/addon/styles/components/dashboard.css
++++ b/addon/styles/components/dashboard.css
+@@ -363,3 +363,24 @@
+ body[data-theme='dark'] .pulse-accent-amber .fleet-ops-pulse-value {
+     color: #fbbf24;
+ }
++
++/* Transport Diary keeps dashboard KPI surfaces neutral in the light console. */
++html body .fleet-ops-kpi-tile-pop,
++html body .fleet-ops-kpi-tile-pop.kpi-accent-good,
++html body .fleet-ops-kpi-tile-pop.kpi-accent-bad,
++html body .fleet-ops-kpi-tile-pop.kpi-accent-neutral {
++    background-color: #fff !important;
++    background-image: none !important;
++    border-color: #dfe6e0 !important;
++}
++
++html body[data-theme='dark'] .fleet-ops-kpi-tile-pop,
++html body[data-theme='dark'] .fleet-ops-kpi-tile-pop.kpi-accent-good,
++html body[data-theme='dark'] .fleet-ops-kpi-tile-pop.kpi-accent-bad,
++html body[data-theme='dark'] .fleet-ops-kpi-tile-pop.kpi-accent-neutral {
++    color-scheme: light !important;
++    background-color: #fff !important;
++    background-image: none !important;
++    border-color: #dfe6e0 !important;
++}
++
+diff --git a/addon/utils/format-currency.js b/addon/utils/format-currency.js
+--- a/addon/utils/format-currency.js
++++ b/addon/utils/format-currency.js
+@@ -1,7 +1,8 @@
+ import getCurrency from './get-currency';
+ import formatMoney from '@fleetbase/ember-accounting/utils/format-money';
+ 
+-export default function formatCurrency(amount = 0, currencyCode = 'USD') {
++export default function formatCurrency(amount = 0, currencyCode = 'INR') {
++    if (Number(amount) === 0 && currencyCode === 'USD') currencyCode = 'INR';
+     let currency = getCurrency(currencyCode) ?? {
+         code: currencyCode,
+         symbol: `${currencyCode} `,
 diff --git a/index.js b/index.js
-index cea35e32350b8f6ee4be3127c3bc624dd1a411e9..a1b58b9af81a40449ac514aca24f521c14f3de5a 100644
 --- a/index.js
 +++ b/index.js
-@@ -116,1 +116,1 @@ module.exports = {
+@@ -113,14 +113,14 @@
+     },
+ 
+     treeForIntlTelInput: function () {
 -        const intlTelInputPath = path.dirname(require.resolve('intl-tel-input')).replace(/build\/js$/, '');
 +        const intlTelInputPath = path.resolve(path.dirname(require.resolve('intl-tel-input')), '..', '..');
-@@ -118,1 +118,1 @@ module.exports = {
+         const trees = [
 -            new Funnel(`${intlTelInputPath}/build/js`, {
 +            new Funnel(path.join(intlTelInputPath, 'build', 'js'), {
-@@ -123,1 +123,1 @@ module.exports = {
+                 include: ['utils.js'],
+                 destDir: 'assets/libphonenumber',
+                 allowEmpty: true,
+             }),
 -            new Funnel(`${intlTelInputPath}/build/img`, {
 +            new Funnel(path.join(intlTelInputPath, 'build', 'img'), {
+                 destDir: 'img',
+                 overwrite: false,
+                 allowEmpty: true,

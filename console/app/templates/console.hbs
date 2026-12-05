@@ -1,29 +1,94 @@
 {{page-title (t "app.name")}}
-<Layout::Container>
+<Layout::Container class="td-app-shell">
     <Layout::Header
-        @brand={{@model}}
+        @brand={{hash icon_url="/images/transport-diary-mark.svg?v=20261205-neutral"}}
         @menuItems={{this.menuItems}}
         @organizationMenuItems={{this.organizationMenuItems}}
         @userMenuItems={{this.userMenuItems}}
+        @mutateUserMenuItems={{this.customizeProfileMenu}}
         @onAction={{this.onAction}}
-        @showSidebarToggle={{true}}
-    />
-    <Layout::Main class={{this.currentRouteClass}}>
-        <Layout::Sidebar />
+        @showSidebarToggle={{false}}
+    >
+        <:default>
+            <span class="td-header-brand-name"><strong>Transport Diary</strong><small>TRANSPORT MANAGEMENT</small></span>
+            <Layout::Header::SidebarToggle class="td-header-sidebar-toggle" />
+            <Layout::Sidebar::Navigator
+                class="td-header-search"
+                @items={{this.navigationSearchItems}}
+                @searchPlaceholder="Search pages and modules"
+                @searchLabel="Search pages and modules"
+            />
+        </:default>
+        <:actions>
+            {{#if this.canCreateBooking}}
+                <LinkTo @route="console.fleet-ops.operations.orders.index.new" class="td-header-create-booking" aria-label="Create booking" title="Create booking">
+                    <FaIcon @icon="plus" @size="xs" />
+                    <span>Create booking</span>
+                </LinkTo>
+            {{/if}}
+        </:actions>
+    </Layout::Header>
+    <Layout::Main class={{concat "td-console-layout " this.currentRouteClass}}>
+        <Layout::Sidebar>
+            <:default>
+                <nav class="td-sidebar-navigation" aria-label={{if this.isPlatformAdminArea "Platform administration navigation" "Company workspace navigation"}}>
+                    {{#each this.navigationSections as |section|}}
+                        {{#if section.title}}
+                            <div class="td-nav-section-group" role="group" aria-label={{section.title}}>
+                                <div class="td-nav-section-label" role="heading" aria-level="2">{{section.title}}</div>
+                                <div class="td-nav-section-items">
+                                    {{#each section.items as |item|}}
+                                        <Layout::Sidebar::Item
+                                            @route={{item.route}}
+                                            @url={{item.url}}
+                                            @onClick={{item.onClick}}
+                                            @item={{item}}
+                                            @permission={{item.permission}}
+                                            @icon={{item.icon}}
+                                            @iconPrefix={{item.iconPrefix}}
+                                            @iconSize="sm"
+                                            @iconClass="td-nav-icon"
+                                            class="td-nav-link"
+                                        >
+                                            {{item.label}}
+                                        </Layout::Sidebar::Item>
+                                    {{/each}}
+                                </div>
+                            </div>
+                        {{else}}
+                            {{#each section.items as |item|}}
+                                <Layout::Sidebar::Item
+                                    @route={{item.route}}
+                                    @url={{item.url}}
+                                    @onClick={{item.onClick}}
+                                    @item={{item}}
+                                    @permission={{item.permission}}
+                                    @icon={{item.icon}}
+                                    @iconPrefix={{item.iconPrefix}}
+                                    @iconSize="sm"
+                                    @iconClass="td-nav-icon"
+                                    class="td-nav-link"
+                                >
+                                    {{item.label}}
+                                </Layout::Sidebar::Item>
+                            {{/each}}
+                        {{/if}}
+                    {{/each}}
+                </nav>
+            </:default>
+            <:footer>
+                <div class="td-sidebar-footer">
+                    <span class="td-sidebar-footer-brand">Transport Diary</span>
+                    <span class="td-sidebar-footer-meta">{{if this.isPlatformAdminArea "Platform administration" "Company workspace"}}</span>
+                </div>
+            </:footer>
+        </Layout::Sidebar>
         <Layout::Section>
             {{outlet}}
         </Layout::Section>
         <ResourceContextPanel />
-        <DocsPanel />
+        <TransportHelpPanel />
     </Layout::Main>
-    <Layout::MobileNavbar
-        @brand={{@model}}
-        @user={{this.user}}
-        @organizations={{this.organizations}}
-        @menuItems={{this.menuItems}}
-        @extensions={{this.extensions}}
-        @onAction={{this.onAction}}
-    />
 </Layout::Container>
 <ChatContainer />
 <ConsoleWormhole />
