@@ -1,0 +1,58 @@
+/* Keep the navigation in one scroll region with a compact list of direct links. */
+body.fleetbase-console .next-sidebar > .next-sidebar-content {
+    min-height: 0;
+}
+
+body.fleetbase-console .next-sidebar > .next-sidebar-content > .next-sidebar-content-inner {
+    min-height: 0;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+}
+
+body.fleetbase-console :is(
+    .td-grouped-sidebar-navigation,
+    .td-sidebar-navigation,
+    .fleet-ops-sidebar-navigator,
+    .td-admin-sidebar-navigator,
+    .td-sidebar-navigator
+) {
+    flex: 0 0 auto;
+    min-height: 0;
+    max-height: none !important;
+    overflow: visible !important;
+    overscroll-behavior: auto !important;
+    touch-action: pan-y;
+}
+
+body.fleetbase-console .td-sidebar-navigation .td-nav-section-label {
+    margin: 5px 0 0;
+    padding: 9px 10px 4px;
+    color: var(--td-shell-muted, #566376);
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.5;
+}
+
+body.fleetbase-console .td-sidebar-navigation .td-nav-section-items {
+    gap: 1px;
+    margin: 0 0 6px 10px;
+    padding: 0;
+    border: 0;
+}
+
+body.fleetbase-console .td-console-layout .td-sidebar-navigation .td-nav-link {
+    min-height: 36px;
+}
+
+body.fleetbase-console .td-sidebar-navigation .td-nav-section-items .td-nav-icon {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    body.fleetbase-console .td-console-layout .td-sidebar-navigation .td-nav-link {
+        min-height: 44px;
+    }
+}
